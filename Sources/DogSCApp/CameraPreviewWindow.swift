@@ -161,6 +161,7 @@ final class CameraPreviewWindowController {
     private var sourceAspectRatio: CGFloat?
     private var sourcePixelSize: CGSize?
     private var shapeObserver: NSObjectProtocol?
+    private var layoutObserver: NSObjectProtocol?
 
     init() {
         shapeObserver = NotificationCenter.default.addObserver(
@@ -170,6 +171,15 @@ final class CameraPreviewWindowController {
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.applyPreferredShapeToPanel()
+            }
+        }
+        layoutObserver = NotificationCenter.default.addObserver(
+            forName: .recordingCameraLayoutDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.applyPreferredLayoutToPanel()
             }
         }
     }
@@ -286,6 +296,10 @@ final class CameraPreviewWindowController {
 
     private func applyPreferredShapeToPanel() {
         guard let panel else { return }
+        if AppPreferences.recordingCameraLayout != .bubble {
+            applyPreferredLayoutToPanel()
+            return
+        }
         let previousCentre = CGPoint(x: panel.frame.midX, y: panel.frame.midY)
         applyPreferredShape(to: panel)
         var frame = panel.frame
@@ -296,20 +310,46 @@ final class CameraPreviewWindowController {
         panel.setFrame(frame, display: true)
     }
 
+    private func applyPreferredLayoutToPanel() {
+        guard let panel else { return }
+        applyPreferredShape(to: panel)
+        position(panel)
+        hasPositionedPanel = true
+        panel.contentView?.needsLayout = true
+        panel.contentView?.layoutSubtreeIfNeeded()
+    }
+
     private func applyPreferredShape(to panel: CameraPreviewPanel) {
-        let shape = AppPreferences.recordingCameraPreviewShape
+        let layout = AppPreferences.recordingCameraLayout
+        let shape: RecordingCameraPreviewShape = layout == .bubble
+            ? AppPreferences.recordingCameraPreviewShape
+            : .roundedSquare
         let bubble: CGSize
-        switch shape {
-        case .circle, .roundedSquare:
-            bubble = CGSize(width: 240, height: 240)
-        case .sourceAspect:
-            let longEdge: CGFloat = 288
-            let aspect = max(sourceAspectRatio ?? 16 / 9, 0.01)
-            bubble = aspect >= 1
-                ? CGSize(width: longEdge, height: longEdge / aspect)
-                : CGSize(width: longEdge * aspect, height: longEdge)
-        }
         let margin = CameraPreviewSurface.margin
+        switch layout {
+        case .bubble:
+            switch shape {
+            case .circle, .roundedSquare:
+                bubble = CGSize(width: 240, height: 240)
+            case .sourceAspect:
+                let longEdge: CGFloat = 288
+                let aspect = max(sourceAspectRatio ?? 16 / 9, 0.01)
+                bubble = aspect >= 1
+                    ? CGSize(width: longEdge, height: longEdge / aspect)
+                    : CGSize(width: longEdge * aspect, height: longEdge)
+            }
+        case .splitHalf, .splitTwoThirds:
+            let visible = currentVisibleFrame()
+            let fraction: CGFloat = layout == .splitHalf ? 0.5 : 1.0 / 3.0
+            bubble = CGSize(
+                width: max(visible.width * fraction - margin * 2, 180),
+                height: max(visible.height - margin * 2, 180)
+            )
+        case .cornerCard:
+            let visible = currentVisibleFrame()
+            let contentWidth = max(visible.width * 0.2 - margin * 2, 160)
+            bubble = CGSize(width: contentWidth, height: contentWidth / 1.5)
+        }
         let size = CGSize(width: bubble.width + margin * 2, height: bubble.height + margin * 2)
         if abs(panel.frame.width - size.width) > 0.5
             || abs(panel.frame.height - size.height) > 0.5 {
@@ -333,19 +373,36 @@ final class CameraPreviewWindowController {
     }
 
     private func position(_ panel: NSPanel) {
+        let visibleFrame = currentVisibleFrame()
+        var frame = panel.frame
+        switch AppPreferences.recordingCameraLayout {
+        case .bubble:
+            frame.origin = CGPoint(
+                x: visibleFrame.maxX - frame.width - 24,
+                y: visibleFrame.midY - frame.height / 2
+            )
+        case .splitHalf, .splitTwoThirds:
+            frame.origin = CGPoint(
+                x: visibleFrame.maxX - frame.width,
+                y: visibleFrame.midY - frame.height / 2
+            )
+        case .cornerCard:
+            frame.origin = CGPoint(
+                x: visibleFrame.maxX - frame.width - 24,
+                y: visibleFrame.minY + 24
+            )
+        }
+        panel.setFrame(frame, display: false)
+    }
+
+    private func currentVisibleFrame() -> NSRect {
         let recorderScreen = NSApplication.shared.windows.first(where: {
             $0.identifier == recorderMainWindowIdentifier
         })?.screen
-        guard let visibleFrame = recorderScreen?.visibleFrame
+        return recorderScreen?.visibleFrame
             ?? NSScreen.main?.visibleFrame
             ?? NSScreen.screens.first?.visibleFrame
-        else { return }
-        var frame = panel.frame
-        frame.origin = CGPoint(
-            x: visibleFrame.maxX - frame.width - 24,
-            y: visibleFrame.midY - frame.height / 2
-        )
-        panel.setFrame(frame, display: false)
+            ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
     }
 }
 
@@ -515,7 +572,10 @@ private final class CameraPreviewSurface: NSView {
         videoClipLayer.frame = aperture
         switch previewShape {
         case .circle: videoClipLayer.cornerRadius = min(aperture.width, aperture.height) / 2
-        case .roundedSquare: videoClipLayer.cornerRadius = 42
+        case .roundedSquare: videoClipLayer.cornerRadius = min(
+            42,
+            min(aperture.width, aperture.height) * 0.16
+        )
         case .sourceAspect: videoClipLayer.cornerRadius = min(28, min(aperture.width, aperture.height) * 0.16)
         }
         previewLayer.videoGravity = .resizeAspectFill
@@ -575,10 +635,11 @@ private final class CameraPreviewSurface: NSView {
             // requested surface is square.
             return CGPath(ellipseIn: bounds, transform: nil)
         case .roundedSquare:
+            let radius = min(42, min(bounds.width, bounds.height) * 0.16)
             return CGPath(
                 roundedRect: bounds,
-                cornerWidth: 42,
-                cornerHeight: 42,
+                cornerWidth: radius,
+                cornerHeight: radius,
                 transform: nil
             )
         case .sourceAspect:

@@ -193,6 +193,42 @@ enum RecordingCameraPreviewShape: String, CaseIterable, Identifiable {
     }
 }
 
+enum RecordingCameraLayout: String, CaseIterable, Identifiable {
+    case bubble
+    case splitHalf
+    case splitTwoThirds
+    case cornerCard
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .bubble: return appLocalized("默认形状")
+        case .splitHalf: return appLocalized("并列 1/2")
+        case .splitTwoThirds: return appLocalized("并列 2/3")
+        case .cornerCard: return appLocalized("右下卡片")
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .bubble: return appLocalized("默认")
+        case .splitHalf: return "1/2"
+        case .splitTwoThirds: return "2/3"
+        case .cornerCard: return appLocalized("卡片")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .bubble: return appLocalized("跟随悬浮窗形状")
+        case .splitHalf: return appLocalized("屏幕与人物各占一半")
+        case .splitTwoThirds: return appLocalized("屏幕 2/3 · 人物 1/3")
+        case .cornerCard: return appLocalized("右下圆角矩形 · 约 1/5")
+        }
+    }
+}
+
 /// App-level creation preferences for newly pasted/imported stickers. These
 /// are deliberately limited to authoring intent that is useful across assets;
 /// geometry, timing and layer order remain unique to every new sticker.
@@ -303,6 +339,9 @@ extension Notification.Name {
     static let recordingCameraPreviewShapeDidChange = Notification.Name(
         "cn.laogou.dogsc.recording-camera-preview-shape-did-change"
     )
+    static let recordingCameraLayoutDidChange = Notification.Name(
+        "cn.laogou.dogsc.recording-camera-layout-did-change"
+    )
 }
 
 enum AppPreferences {
@@ -323,6 +362,8 @@ enum AppPreferences {
         "editor.timeline.zoom.v1"
     static let recordingCameraPreviewShapeKey =
         "recording.cameraPreviewShape"
+    static let recordingCameraLayoutKey =
+        "recording.cameraLayout"
     static let editorWindowFrameAutosaveName =
         "cn.laogou.dogsc.editor-window-frame"
     static let editorWindowFullScreenKey =
@@ -526,6 +567,14 @@ enum AppPreferences {
         )
         return rawValue.flatMap(RecordingCameraPreviewShape.init(rawValue:))
             ?? .circle
+    }
+
+    static var recordingCameraLayout: RecordingCameraLayout {
+        let rawValue = UserDefaults.standard.string(
+            forKey: recordingCameraLayoutKey
+        )
+        return rawValue.flatMap(RecordingCameraLayout.init(rawValue:))
+            ?? .bubble
     }
 
     static var isDefaultSystemAudioRecordingEnabled: Bool {

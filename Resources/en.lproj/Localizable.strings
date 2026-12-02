@@ -3247,6 +3247,7 @@
 "正在下载音效" = "Downloading sound";
 
 "美颜" = "Beauty";
+"瘦脸" = "Face Slimming";
 
 "磨皮" = "Smoothing";
 
@@ -3325,3 +3326,38 @@
 "声音已分离到音频轨" = "Audio is on the audio track";
 "已将 %ld 段叠加视频的末端对齐到源视频最后的画面。" = "Trimmed %ld video overlays to the end of their source footage.";
 "已略过 %ld 段取材起点超出源视频的空片段。" = "Skipped %ld empty video overlays whose in points are past the end of their footage.";
+
+"模糊强度" = "Blur Strength";
+"选择图片" = "Choose Image";
+"更换图片" = "Change Image";
+"选择摄像头背景图片" = "Choose Camera Background Image";
+"选择摄像头背景" = "Choose Camera Background";
+"使用这张图片" = "Use This Image";
+"内置背景" = "Built-in Backgrounds";
+"原木风" = "Warm Wood";
+"海浪风" = "Mediterranean Sea";
+"意式风" = "Modern Italian";
+"侘寂风" = "Wabi-Sabi";
+"赛博风" = "Cyberpunk Neon";
+"新中式风" = "Modern Chinese";
+"选择本地图片" = "Choose Local Image";
+"更换本地图片" = "Change Local Image";
+"色彩调整" = "Color Adjustments";
+"色温" = "Temperature";
+"亮度" = "Brightness";
+"暗部" = "Shadows";
+"曝光" = "Exposure";
+"饱和度" = "Saturation";
+"重置色彩调整" = "Reset Color Adjustments";
+"人物布局" = "Camera Layout";
+"默认形状" = "Default Shape";
+"并列 1/2" = "Side by Side 1/2";
+"并列 2/3" = "Side by Side 2/3";
+"右下卡片" = "Bottom-Right Card";
+"卡片" = "Card";
+"跟随悬浮窗形状" = "Follows the floating window shape";
+"屏幕与人物各占一半" = "Screen and camera split 50/50";
+"屏幕 2/3 · 人物 1/3" = "Screen 2/3 · Camera 1/3";
+"右下圆角矩形 · 约 1/5" = "Bottom-right rounded card · about 1/5";
+"并列半屏" = "Side by Side Half";
+"并列三分之一" = "Side by Side Third";

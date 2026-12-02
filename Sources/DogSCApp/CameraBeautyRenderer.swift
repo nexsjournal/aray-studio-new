@@ -16,20 +16,25 @@ enum CameraBeautyRenderer {
     private final class FaceMasks: @unchecked Sendable {
         final class Entry {
             let image: CIImage?
-            init(_ image: CIImage?) { self.image = image }
+            let regions: [FaceRegion]
+            init(_ image: CIImage?, regions: [FaceRegion]) {
+                self.image = image
+                self.regions = regions
+            }
         }
         let cache = NSCache<CIImage, Entry>()
         let context = CIContext(options: [.cacheIntermediates: false])
 
         init() { cache.countLimit = 3 }
 
-        func mask(for source: CIImage) -> CIImage? {
-            if let entry = cache.object(forKey: source) { return entry.image }
+        func entry(for source: CIImage) -> Entry {
+            if let entry = cache.object(forKey: source) { return entry }
             let extent = source.extent
             let regions = detectFaces(in: analysisImage(source), context: context)
             let mask = faceMask(extent: extent, regions: regions)
-            cache.setObject(Entry(mask), forKey: source)
-            return mask
+            let entry = Entry(mask, regions: regions)
+            cache.setObject(entry, forKey: source)
+            return entry
         }
     }
 
@@ -66,21 +71,60 @@ enum CameraBeautyRenderer {
     static func apply(to source: CIImage, settings: CameraBeautySettings, tracking: CameraBeautyFrame? = nil) -> CIImage {
         if let tracking {
             guard settings.isEnabled, valid(source.extent) else { return source }
-            return apply(to: source, settings: settings, regions: tracking.tracker.regions(for: source, frame: tracking))
+            return apply(
+                to: source,
+                settings: settings,
+                regions: tracking.tracker.regions(for: source, frame: tracking)
+            )
         }
-        guard settings.isEnabled, valid(source.extent), let mask = masks.mask(for: source) else { return source }
-        return apply(to: source, settings: settings, faceMask: mask)
+        guard settings.isEnabled, valid(source.extent) else { return source }
+        let entry = masks.entry(for: source)
+        return apply(
+            to: source,
+            settings: settings,
+            faceMask: entry.image,
+            regions: entry.regions
+        )
     }
 
     /// Explicit regions also let regression tests exercise skin/feature masking
     /// independently of the OS face model's recognition of a test picture.
     static func apply(to source: CIImage, settings: CameraBeautySettings, regions: [FaceRegion]) -> CIImage {
-        guard settings.isEnabled, valid(source.extent),
-              let mask = faceMask(extent: source.extent, regions: regions) else { return source }
-        return apply(to: source, settings: settings, faceMask: mask)
+        guard settings.isEnabled, valid(source.extent) else { return source }
+        return apply(
+            to: source,
+            settings: settings,
+            faceMask: faceMask(extent: source.extent, regions: regions),
+            regions: regions
+        )
     }
 
-    private static func apply(to source: CIImage, settings: CameraBeautySettings, faceMask: CIImage) -> CIImage {
+    private static func apply(
+        to source: CIImage,
+        settings: CameraBeautySettings,
+        faceMask: CIImage?,
+        regions: [FaceRegion]
+    ) -> CIImage {
+        let extent = source.extent
+        var adjusted = source
+        if let faceMask {
+            adjusted = applyingSkinAdjustments(
+                to: source,
+                settings: settings,
+                faceMask: faceMask
+            )
+        }
+        if settings.slimming > 0 {
+            adjusted = slimFaces(in: adjusted, regions: regions, strength: settings.slimming)
+        }
+        return adjusted.cropped(to: extent)
+    }
+
+    private static func applyingSkinAdjustments(
+        to source: CIImage,
+        settings: CameraBeautySettings,
+        faceMask: CIImage
+    ) -> CIImage {
         let extent = source.extent
         // The face boundary excludes the room; this soft colour mask further
         // protects hair, clothing and highlights within that boundary.
@@ -115,12 +159,47 @@ enum CameraBeautyRenderer {
         ]).cropped(to: extent)
     }
 
+    private static func slimFaces(
+        in image: CIImage,
+        regions: [FaceRegion],
+        strength: Double
+    ) -> CIImage {
+        guard strength > 0.0001, let kernel = slimFaceKernel else { return image }
+        let extent = image.extent
+        var result = image
+        for region in regions where region.opacity > 0.001 {
+            let face = CGRect(
+                x: extent.minX + region.bounds.minX * extent.width,
+                y: extent.minY + region.bounds.minY * extent.height,
+                width: region.bounds.width * extent.width,
+                height: region.bounds.height * extent.height
+            )
+            guard face.width > 4, face.height > 4 else { continue }
+            let reach = face.width * 0.22
+            if let warped = kernel.apply(
+                extent: extent,
+                roiCallback: { _, rect in rect.insetBy(dx: -reach, dy: 0) },
+                image: result,
+                arguments: [
+                    face.midX,
+                    face.midY,
+                    face.width / 2,
+                    face.height / 2,
+                    strength * region.opacity,
+                ]
+            ) {
+                result = warped
+            }
+        }
+        return result
+    }
+
     private static func valid(_ extent: CGRect) -> Bool {
         !extent.isNull && !extent.isInfinite && extent.width > 1 && extent.height > 1
     }
 
     private static func analysisSize(for extent: CGRect) -> CGSize {
-        let scale = min(1, 320 / max(extent.width, extent.height))
+        let scale = min(1, 480 / max(extent.width, extent.height))
         return CGSize(width: max(2, (extent.width * scale).rounded()),
                       height: max(2, (extent.height * scale).rounded()))
     }
@@ -146,11 +225,29 @@ enum CameraBeautyRenderer {
         }
         guard let image = context.makeImage() else { return nil }
         return CIImage(cgImage: image).clampedToExtent()
-            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(size.width, size.height) * 0.006])
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(size.width, size.height) * 0.010])
             .cropped(to: CGRect(origin: .zero, size: size))
             .transformed(by: CGAffineTransform(scaleX: extent.width / size.width, y: extent.height / size.height))
             .transformed(by: CGAffineTransform(translationX: extent.minX, y: extent.minY))
     }
+
+    private static let slimFaceKernel: CIWarpKernel? = {
+        let source = """
+        kernel vec2 slimFace(float centerX, float centerY, float halfWidth, float halfHeight, float strength) {
+            vec2 p = destCoord();
+            float u = (p.x - centerX) / max(halfWidth, 1.0);
+            float v = (p.y - centerY) / max(halfHeight, 1.0);
+            float horizontal = smoothstep(0.03, 0.60, abs(u))
+                * (1.0 - smoothstep(1.02, 1.18, abs(u)));
+            float vertical = smoothstep(-0.98, -0.58, v)
+                * (1.0 - smoothstep(-0.25, 0.18, v));
+            float direction = u < 0.0 ? -1.0 : 1.0;
+            p.x += direction * strength * halfWidth * 0.28 * horizontal * vertical;
+            return p;
+        }
+        """
+        return CIWarpKernel(source: source)
+    }()
 
     private static let skinCube: Data = {
         let dimension = 32

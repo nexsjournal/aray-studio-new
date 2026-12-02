@@ -48,14 +48,14 @@ struct RecorderSaveToggleRow: View {
         Toggle(isOn: $isOn) {
             HStack(spacing: 10) {
                 if let symbol {
-                    EditorSymbol(symbol, size: 13).font(.system(size: 13, weight: .medium)).frame(width: 18)
+                    EditorSymbol(symbol, size: 18).font(.system(size: 13, weight: .medium)).frame(width: 18, height: 18)
                         .foregroundStyle(RecorderStyle.muted)
                 }
                 Text(appLocalized(title)).font(.appUI(size: 13))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toggleStyle(.switch).controlSize(.small).tint(RecorderStyle.mint)
+        .toggleStyle(RecorderInputToggleStyle(title: appLocalized(title)))
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, minHeight: 34)
     }

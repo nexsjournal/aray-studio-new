@@ -107,6 +107,11 @@ struct RecorderInputPopover: View {
                 RecorderSaveToggleRow(title: "镜像", symbol: "flip.horizontal",
                                       isOn: $model.recordingCameraMirrored)
                 CameraBeautyControls(model: model)
+                CameraColorControls(model: model)
+                Divider()
+                CameraLayoutControls()
+                Divider()
+                CameraBackgroundControls(model: model)
             }
             Divider()
             RecorderSaveActionRow(title: "单独录制摄像头…", symbol: "video") {

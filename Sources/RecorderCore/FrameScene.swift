@@ -280,6 +280,8 @@ public struct FrameCameraScene: Equatable, Sendable {
     public var opacity: Double
     public var isMirrored: Bool
     public var beauty: CameraBeautySettings
+    public var color: CameraColorSettings
+    public var background: CameraBackgroundSettings
     public var usesCircularCorners: Bool
 
     public init(
@@ -292,6 +294,8 @@ public struct FrameCameraScene: Equatable, Sendable {
         opacity: Double,
         isMirrored: Bool,
         beauty: CameraBeautySettings = CameraBeautySettings(),
+        color: CameraColorSettings = CameraColorSettings(),
+        background: CameraBackgroundSettings = CameraBackgroundSettings(),
         usesCircularCorners: Bool = false,
         sourceFocus: NormalizedPoint = NormalizedPoint(x: 0.5, y: 0.5), contentScale: Double = 1
     ) {
@@ -306,6 +310,8 @@ public struct FrameCameraScene: Equatable, Sendable {
         self.opacity = min(max(opacity, 0), 1)
         self.isMirrored = isMirrored
         self.beauty = beauty
+        self.color = color
+        self.background = background
         self.usesCircularCorners = usesCircularCorners
     }
 }
@@ -1157,6 +1163,8 @@ public enum FrameSceneEvaluator {
                 opacity: project.camera.isHidden || host?.hidesCamera == true ? 0 : native.opacity * opening.opacity,
                 isMirrored: mirrored,
                 beauty: project.camera.beauty,
+                color: project.camera.color,
+                background: project.camera.background,
                 usesCircularCorners: cameraHost?.cameraSlot?.aboveGraphics == false,
                 sourceFocus: sourceFocus, contentScale: placement.contentScale
             )
@@ -1195,15 +1203,15 @@ public enum FrameSceneEvaluator {
             return result
         }
         let cameraBehindOverlays = cameraHost?.cameraSlot.map { !$0.aboveGraphics }
-            ?? (coveringVideo != nil || (insetVideo == nil && nativeCameraIsBackground))
+            ?? (coveringVideo != nil || insetVideo == nil)
         var order: [FrameLayerRole] = cameraOnly ? [.background] : [.background, .screen]
-        if cameraBehindOverlays, let camera, camera.opacity > 0 { order.append(.camera) }
         if cursor != nil { order.append(.cursor) }
         // Spotlight is one dimming effect above the complete base picture,
         // not separate treatments for the wallpaper and screen texture.
         if screen.focusEffect != nil || activeMosaics.contains(where: { $0.style == .spotlight }) {
             order.append(.spotlight)
         }
+        if cameraBehindOverlays, let camera, camera.opacity > 0 { order.append(.camera) }
         var videos = activeVideos.map { FrameVideoScene(clip: $0, at: videoTime($0)) }
         if let top = activeVideos.last {
             let zoom = allZooms.forTarget(.overlayVideo).sample(at: sampleTime, motion: project.motion)

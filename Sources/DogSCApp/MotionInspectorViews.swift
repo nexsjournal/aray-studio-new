@@ -791,6 +791,8 @@ struct CameraShapeIconPicker: View {
         case .vertical: return "rectangle.portrait"
         case .original: return "aspectratio"
         case .circle: return "circle"
+        case .splitHalf: return "rectangle.split.2x1"
+        case .splitThird: return "rectangle.split.3x1"
         }
     }
 

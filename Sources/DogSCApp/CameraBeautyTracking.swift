@@ -66,12 +66,12 @@ struct CameraBeautyContinuity {
             tracks[index].region = Self.stabilize(tracks[index].region, toward: tracks[index].target, dt: dt)
             // Brief occlusion keeps the effect; prolonged loss fades it away.
             let age = time - tracks[index].lastDetection
-            let target = min(max(1 - (age - 0.4) / 0.3, 0), 1)
+            let target = min(max(1 - (age - 0.6) / 0.45, 0), 1)
             let current = tracks[index].region.opacity
             let step = dt / 0.12
             tracks[index].region.opacity = current + min(max(target - current, -step), step)
         }
-        tracks.removeAll { time - $0.lastDetection > 0.7 && $0.region.opacity <= 0.001 }
+        tracks.removeAll { time - $0.lastDetection > 1.1 && $0.region.opacity <= 0.001 }
         return tracks
     }
 
@@ -81,7 +81,7 @@ struct CameraBeautyContinuity {
         let size = max(a.width, a.height, 0.001)
         let movement = hypot(a.midX - b.midX, a.midY - b.midY)
         let positionAlpha = 1 - exp(-dt / (0.055 / (1 + movement / size * 30)))
-        let sizeAlpha = 1 - exp(-dt / 0.18)
+        let sizeAlpha = 1 - exp(-dt / 0.26)
         func approach(_ from: Double, _ to: Double, alpha: Double, tolerance: Double) -> Double {
             abs(to - from) <= tolerance ? from : from + (to - from) * alpha
         }
@@ -95,7 +95,7 @@ struct CameraBeautyContinuity {
         // Landmark slots are stable (left eye, right eye, brows, lips). Smooth
         // in face-local coordinates so translating a face cannot pull its
         // feature protection toward a different feature or behind the face.
-        let featureAlpha = 1 - exp(-dt / 0.09)
+        let featureAlpha = 1 - exp(-dt / 0.15)
         result.protectedRegions = target.protectedRegions.enumerated().map { slot, feature in
             let previous = slot < old.protectedRegions.count ? old.protectedRegions[slot] : .null
             guard !feature.isNull else {

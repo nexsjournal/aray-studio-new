@@ -188,6 +188,38 @@ final class AppModel: ObservableObject {
             if phase == .recording || phase == .preparing { project.camera.beauty = recordingCameraBeauty }
         }
     }
+    @Published var recordingCameraBackground = UserDefaults.standard.data(
+        forKey: "recording.camera-background"
+    ).flatMap {
+        try? JSONDecoder().decode(CameraBackgroundSettings.self, from: $0)
+    } ?? CameraBackgroundDefaults.settings {
+        didSet {
+            UserDefaults.standard.set(
+                try? JSONEncoder().encode(recordingCameraBackground),
+                forKey: "recording.camera-background"
+            )
+            cameraBeautyPreviewProcessor.setBackgroundSettings(recordingCameraBackground)
+            if phase == .recording || phase == .preparing {
+                project.camera.background = recordingCameraBackground
+            }
+        }
+    }
+    @Published var recordingCameraColor = UserDefaults.standard.data(
+        forKey: "recording.camera-color"
+    ).flatMap {
+        try? JSONDecoder().decode(CameraColorSettings.self, from: $0)
+    } ?? CameraBackgroundDefaults.tone {
+        didSet {
+            UserDefaults.standard.set(
+                try? JSONEncoder().encode(recordingCameraColor),
+                forKey: "recording.camera-color"
+            )
+            cameraBeautyPreviewProcessor.setColorSettings(recordingCameraColor)
+            if phase == .recording || phase == .preparing {
+                project.camera.color = recordingCameraColor
+            }
+        }
+    }
     @Published var editorSessionID = UUID()
     @Published var editorContextRevision: UInt64 = 0
     @Published var isMediaExchangeRunning = false
@@ -235,7 +267,10 @@ final class AppModel: ObservableObject {
     lazy var microphoneRecorder = MicrophoneRecorder()
     lazy var cameraPreviewController = CameraPreviewWindowController()
     lazy var cameraBeautyPreviewProcessor = CameraBeautyPreviewProcessor(
-        sinks: [cameraPreviewController.frameSink, configurationCameraFrameSink, studioCameraFrameSink], settings: recordingCameraBeauty
+        sinks: [cameraPreviewController.frameSink, configurationCameraFrameSink, studioCameraFrameSink],
+        settings: recordingCameraBeauty,
+        color: recordingCameraColor,
+        background: recordingCameraBackground
     )
     lazy var pointerRecorder = PointerEventRecorder()
     lazy var trackFinalizer = RecordingTrackFinalizer(operations: .live(
@@ -537,9 +572,14 @@ final class AppModel: ObservableObject {
                 }
                 project.camera.isMirrored = recordingCameraMirrored
                 project.camera.beauty = recordingCameraBeauty
+                project.camera.color = recordingCameraColor
                 let session = try ProjectStore.createSession(
                     preferredTitle: project.title,
                     createdAt: recordingCreatedAt
+                )
+                project.camera.background = cameraBackgroundForProject(
+                    recordingCameraBackground,
+                    session: session
                 )
                 workspace.activate(session: session, isSaved: false)
                 recordingPerformanceMonitor = RecordingPerformanceMonitor(
@@ -548,6 +588,13 @@ final class AppModel: ObservableObject {
                 if plan.configuration.source == .device {
                     project.canvas.crop = .full
                     project.canvas.applyScreenFrameStyle(.devicePhone)
+                }
+                if plan.configuration.source != .cameraOnly {
+                    RecordingCameraLayoutApplication.apply(
+                        AppPreferences.recordingCameraLayout,
+                        previewShape: AppPreferences.recordingCameraPreviewShape,
+                        to: &project
+                    )
                 }
                 project.media = plan.initialMediaManifest
                 _ = try await workspace.flush(project)

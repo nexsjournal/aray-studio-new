@@ -400,6 +400,12 @@ public struct CameraMotionTrack: Equatable, Sendable {
             case .vertical:
                 aspect = 0.72
                 cornerFraction = 0.5 * state.roundness
+            case .splitHalf:
+                aspect = max(canvasAspectRatio * 0.5, 0.01)
+                cornerFraction = 0
+            case .splitThird:
+                aspect = max(canvasAspectRatio / 3, 0.01)
+                cornerFraction = 0
             case .original:
                 aspect = max(cameraAspectRatio, 0.01)
                 cornerFraction = 0.5 * state.roundness

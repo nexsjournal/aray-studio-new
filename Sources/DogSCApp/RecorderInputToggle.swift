@@ -68,6 +68,53 @@ private struct RecorderInputSwitch: NSViewRepresentable {
 private final class RecorderInputSwitchNSView: NSSwitch {
     var onFocusChange: (Bool) -> Void = { _ in }
 
+    override func draw(_ dirtyRect: NSRect) {
+        let track = bounds.insetBy(dx: 0, dy: 1)
+        let radius = track.height / 2
+        let isOn = state == .on
+        let trackColor: NSColor
+        if isOn {
+            trackColor = isEnabled
+                ? .systemBlue
+                : NSColor.systemBlue.withAlphaComponent(0.45)
+        } else {
+            let off = RecorderStyle.adaptive(
+                NSColor(white: 0.80, alpha: 1),
+                NSColor(white: 0.30, alpha: 1)
+            )
+            trackColor = isEnabled ? off : off.withAlphaComponent(0.5)
+        }
+
+        trackColor.setFill()
+        NSBezierPath(
+            roundedRect: track,
+            xRadius: radius,
+            yRadius: radius
+        ).fill()
+
+        let knobDiameter = track.height - 4
+        let knobRect = NSRect(
+            x: isOn ? track.maxX - knobDiameter - 2 : track.minX + 2,
+            y: track.minY + 2,
+            width: knobDiameter,
+            height: knobDiameter
+        )
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowOffset = NSSize(width: 0, height: -1)
+        shadow.shadowBlurRadius = 2
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.28)
+        shadow.set()
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: knobRect).fill()
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
         if accepted { reportFocus() }

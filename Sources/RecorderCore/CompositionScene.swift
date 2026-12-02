@@ -379,8 +379,13 @@ public enum CompositionSceneEvaluator {
         // 0 and 1 dock against a safe margin (border and shadow included), not
         // the canvas edge, so a corner camera is never cut. A camera larger
         // than the canvas still docks flush and may overhang (x can be negative).
-        let insetX = cameraEdgeInset(canvas: width, camera: cameraWidth, base: base, style: style, styleScale: styleScale)
-        let insetY = cameraEdgeInset(canvas: height, camera: cameraHeight, base: base, style: style, styleScale: styleScale)
+        let splitLayout = style.shape == .splitHalf || style.shape == .splitThird
+        let insetX = splitLayout
+            ? 0
+            : cameraEdgeInset(canvas: width, camera: cameraWidth, base: base, style: style, styleScale: styleScale)
+        let insetY = splitLayout
+            ? 0
+            : cameraEdgeInset(canvas: height, camera: cameraHeight, base: base, style: style, styleScale: styleScale)
         let shapedRect = CompositionRect(
             x: insetX + positionX * (width - cameraWidth - insetX * 2),
             y: insetY + positionY * (height - cameraHeight - insetY * 2),

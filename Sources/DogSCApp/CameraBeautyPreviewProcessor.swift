@@ -2,13 +2,15 @@ import AVFoundation
 import CoreImage
 import RecorderCore
 
-/// Beauty never runs on the capture/writer queue. One pending sample replaces
-/// older work; both live surfaces receive the same processed image.
+/// Camera effects never run on the capture/writer queue. One pending sample
+/// replaces older work; both live surfaces receive the same processed image.
 final class CameraBeautyPreviewProcessor: @unchecked Sendable {
     private let sinks: [ImmediateCameraPreviewFrameSink]
     private let lock = NSLock()
     private let queue = DispatchQueue(label: "cn.laogou.dogsc.camera-beauty", qos: .userInteractive)
     private var settings: CameraBeautySettings
+    private var color: CameraColorSettings
+    private var background: CameraBackgroundSettings
     private var revision: UInt64 = 0
     private var pending: CMSampleBuffer?
     private var scheduled = false
@@ -20,18 +22,50 @@ final class CameraBeautyPreviewProcessor: @unchecked Sendable {
     private let beautyTracker = CameraBeautyTracker()
     private var beautyRevision: UInt64?
 
-    init(sinks: [ImmediateCameraPreviewFrameSink], settings: CameraBeautySettings) {
+    init(
+        sinks: [ImmediateCameraPreviewFrameSink],
+        settings: CameraBeautySettings,
+        color: CameraColorSettings = CameraColorSettings(),
+        background: CameraBackgroundSettings = CameraBackgroundSettings()
+    ) {
         self.sinks = sinks
         self.settings = settings
+        self.color = color
+        self.background = background
     }
 
     func setSettings(_ value: CameraBeautySettings) {
         lock.lock()
-        let togglesProcessing = settings.isEnabled != value.isEnabled
+        let togglesProcessing = (settings.isEnabled || color.isEnabled || background.isEnabled)
+            != (value.isEnabled || color.isEnabled || background.isEnabled)
         settings = value
         // Strength sliders can update faster than one processed frame. Keep
         // presenting while dragging; only an on/off transition invalidates
         // in-flight output (so an old beauty frame cannot replace raw video).
+        if togglesProcessing {
+            revision &+= 1
+            pending = nil
+        }
+        lock.unlock()
+    }
+
+    func setBackgroundSettings(_ value: CameraBackgroundSettings) {
+        lock.lock()
+        let togglesProcessing = (settings.isEnabled || color.isEnabled || background.isEnabled)
+            != (settings.isEnabled || color.isEnabled || value.isEnabled)
+        background = value
+        if togglesProcessing {
+            revision &+= 1
+            pending = nil
+        }
+        lock.unlock()
+    }
+
+    func setColorSettings(_ value: CameraColorSettings) {
+        lock.lock()
+        let togglesProcessing = (settings.isEnabled || color.isEnabled || background.isEnabled)
+            != (settings.isEnabled || value.isEnabled || background.isEnabled)
+        color = value
         if togglesProcessing {
             revision &+= 1
             pending = nil
@@ -50,7 +84,7 @@ final class CameraBeautyPreviewProcessor: @unchecked Sendable {
     func enqueue(_ sample: CMSampleBuffer) {
         guard sinks.contains(where: \.isAttached) else { return }
         lock.lock()
-        if !settings.isEnabled {
+        if !settings.isEnabled && !color.isEnabled && !background.isEnabled {
             sinks.forEach { $0.enqueue(sample) }
             lock.unlock()
             return
@@ -71,14 +105,22 @@ final class CameraBeautyPreviewProcessor: @unchecked Sendable {
                 return
             }
             pending = nil
-            let settings = settings, revision = revision
+            let settings = settings
+            let color = color
+            let background = background
+            let revision = revision
             lock.unlock()
             autoreleasepool {
                 if beautyRevision != revision {
                     beautyTracker.reset()
                     beautyRevision = revision
                 }
-                guard let rendered = render(sample, settings: settings) else { return }
+                guard let rendered = render(
+                    sample,
+                    settings: settings,
+                    color: color,
+                    background: background
+                ) else { return }
                 lock.lock()
                 if self.revision == revision { sinks.forEach { $0.enqueue(rendered) } }
                 lock.unlock()
@@ -86,7 +128,12 @@ final class CameraBeautyPreviewProcessor: @unchecked Sendable {
         }
     }
 
-    private func render(_ sample: CMSampleBuffer, settings: CameraBeautySettings) -> CMSampleBuffer? {
+    private func render(
+        _ sample: CMSampleBuffer,
+        settings: CameraBeautySettings,
+        color: CameraColorSettings,
+        background: CameraBackgroundSettings
+    ) -> CMSampleBuffer? {
         guard let source = CMSampleBufferGetImageBuffer(sample), let context, let profile else { return nil }
         let size = CGSize(width: CVPixelBufferGetWidth(source), height: CVPixelBufferGetHeight(source))
         if pool == nil || poolSize != size {
@@ -114,8 +161,21 @@ final class CameraBeautyPreviewProcessor: @unchecked Sendable {
             }
         }
         profile.applyAttachments(to: buffer)
-        let image = CameraBeautyRenderer.apply(to: CIImage(cvPixelBuffer: source), settings: settings,
-            tracking: CameraBeautyFrame(tracker: beautyTracker, time: CMSampleBufferGetPresentationTimeStamp(sample).seconds))
+        var image = CIImage(cvPixelBuffer: source)
+        if color.isEnabled {
+            image = CameraColorRenderer.apply(to: image, settings: color)
+        }
+        if background.isEnabled {
+            image = CameraBackgroundRenderer.apply(to: image, settings: background)
+        }
+        image = CameraBeautyRenderer.apply(
+            to: image,
+            settings: settings,
+            tracking: CameraBeautyFrame(
+                tracker: beautyTracker,
+                time: CMSampleBufferGetPresentationTimeStamp(sample).seconds
+            )
+        )
         context.render(image, to: buffer, bounds: CGRect(origin: .zero, size: size), colorSpace: profile.outputColorSpace)
         var format: CMVideoFormatDescription?
         guard CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: buffer,

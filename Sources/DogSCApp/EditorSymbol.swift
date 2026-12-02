@@ -55,6 +55,7 @@ enum EditorSymbolCatalog {
         case "circle.lefthalf.filled": .halfCircle
         case "bookmark", "bookmark.fill": .bookmark
         case "arrow.left.and.right": .swap
+        case "flip.horizontal": .flipHorizontal
         case "magnifyingglass", "plus.magnifyingglass": .search
         case "slash.circle": .noSymbol
         case "chevron.left": .chevronLeft

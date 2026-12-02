@@ -378,83 +378,8 @@ struct EditorView: View {
 
     }
 
-    var body: some View {
-        GeometryReader { window in
-            let layout = EditorWorkspaceLayout(size: window.size, screenSize: workspaceScreenSize)
-            // Docked studio layout: a slim title bar, the stage with its
-            // transport HUD, the inspector docked to the right edge, and the
-            // timeline spanning the full width below. Panels meet at hairlines.
-            VStack(spacing: 0) {
-                editorToolbar(layout: layout)
-                Rectangle().fill(EditorTheme.hairline).frame(height: 1)
-                GeometryReader { geometry in
-                    let automaticHeight = layout.timelineHeight(
-                        preferred: preferredTimelineHeight,
-                        availableHeight: geometry.size.height
-                    )
-                    let maximumHeight = max(geometry.size.height - 220, 150)
-                    let timelineHeight = userTimelineHeight > 0
-                        ? min(max(CGFloat(userTimelineHeight), 150), maximumHeight) : automaticHeight
-                    VStack(spacing: 0) {
-                        HStack(spacing: 0) {
-                            Group {
-                                if showsLibraryPanel {
-                                    EditorLibraryPanel(editorStore: editorStore) {
-                                        performWorkspaceReflow { showsLibraryPanel = false }
-                                    }
-                                    .frame(width: libraryPanelWidth)
-                                    .firstUseTourTarget("editor.library", in: .editor, highlight: .rounded(0))
-                                    .overlay(alignment: .trailing) { libraryResizeHandle }
-                                    .transition(.opacity)
-                                } else {
-                                    EditorLibraryRail { page in
-                                        EditorLibraryPanel.remember(page)
-                                        performWorkspaceReflow { showsLibraryPanel = true }
-                                    }
-                                    .firstUseTourTarget("editor.library", in: .editor, highlight: .rounded(0))
-                                    .transition(.opacity)
-                                }
-                            }
-                            .clipped()
-                            Rectangle().fill(EditorTheme.hairline).frame(width: 1)
-                            GeometryReader { stage in
-                                editorStage(size: stage.size, layout: layout)
-                            }
-                            .background(EditorTheme.stage)
-                            .onDrop(of: [EditorMediaDrag.mediaType, .fileURL], isTargeted: nil) { providers in
-                                defer { EditorMediaDrag.endLocalDrag() }
-                                return EditorMediaDrag.readAll(providers,
-                                    onFailure: { hostActions.reportError(appLocalized("无法读取拖入的素材，请重新拖入。")) }) { items in
-                                    let urls = items.compactMap { item -> URL? in
-                                        if case let .file(url) = item { return url }
-                                        return nil
-                                    }
-                                    let imported = editorStore.importMediaAssets(urls)
-                                    let local = items.first { if case .file = $0 { return false }; return true }
-                                    guard let asset = local.flatMap({ EditorMediaDrag.asset(for: $0, in: editorStore) })
-                                        ?? imported.first else { return }
-                                    place(EditorMediaPlacement(asset: asset))
-                                }
-                            }
-                            if showsInspector {
-                                Rectangle().fill(EditorTheme.hairline).frame(width: 1)
-                                    .overlay { inspectorResizeHandle }
-                                    .zIndex(2)
-                                editorInspectorColumn()
-                                    .transition(.opacity)
-                            }
-                        }
-                        Rectangle().fill(EditorTheme.hairline).frame(height: 1)
-                            .overlay { timelineResizeHandle(current: timelineHeight, maximum: maximumHeight) }
-                            .zIndex(2)
-                        timeline(panelHeight: timelineHeight, layout: layout)
-                            .background(EditorTheme.panelSurface)
-                            .firstUseTourTarget("editor.timeline", in: .editor, highlight: .rounded(0))
-                    }
-                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
-                }
-            }
-        }
+    private var configuredWorkspace: some View {
+        workspace
         // The title bar starts at the window's top edge; the native traffic
         // lights are re-centred on its midline by the lifecycle bridge.
         .ignoresSafeArea(.container, edges: .top)
@@ -467,7 +392,11 @@ struct EditorView: View {
         .focusEffectDisabled()
         .firstUseTour(.editor, enabled: showsInspector && !showsExportSheet && !isCropping && !isNamingStylePreset && !showsShortcutCheatsheet)
         .environment(\.editorIsActive, isEditorActive)
-        .onDisappear { workspaceReflowTask?.cancel() }
+    }
+
+    private var lifecycledWorkspace: some View {
+        configuredWorkspace
+            .onDisappear { workspaceReflowTask?.cancel() }
         .onChange(of: editorStore.selection) { _, selection in
             synchronizePrimarySegmentSelection(with: selection)
             explicitInspectorTab = EditorInspectorRouting
@@ -508,7 +437,11 @@ struct EditorView: View {
             .animation(SpringMotion.fade, value: hostActions.errorRevision)
             .zIndex(20)
         }
-        .sheet(item: $pendingRecordingImport) { batch in
+    }
+
+    private var sheetedWorkspace: some View {
+        lifecycledWorkspace
+            .sheet(item: $pendingRecordingImport) { batch in
             EditorRecordingImportSheet(previews: batch.previews, initialTime: recordingImportTime,
                 playheadTime: playbackController.outputTime, outputDuration: mediaSession.outputDuration) { options, time in
                     guard let package = hostActions.projectPackageURL() else { throw RecordingImportError.changed }
@@ -569,7 +502,11 @@ struct EditorView: View {
             AppDialog(title: "场景预设", message: stylePresetNotice ?? "", symbol: "rectangle.3.group",
                       actions: [.init(id: "acknowledge", title: "知道了", role: .primary)])
         }
-        .onReceive(EditorMenuBridge.shared.exportRequest) { _ in
+    }
+
+    private var commandedWorkspace: some View {
+        sheetedWorkspace
+            .onReceive(EditorMenuBridge.shared.exportRequest) { _ in
             // 菜单栏 ⌘E 与工具栏导出按钮同一条路径。
             presentExport(scope: .fullProject)
         }
@@ -617,7 +554,11 @@ struct EditorView: View {
                 NSApplication.shared.terminate(nil)
             }
         }
-        .task(id: editorMediaRequest) {
+    }
+
+    private var taskedWorkspace: some View {
+        commandedWorkspace
+            .task(id: editorMediaRequest) {
             await mediaSession.prepare(editorMediaRequest)
         }
         .task(id: context.cameraTimingRequest(for: editorStore.project)) {
@@ -718,7 +659,11 @@ struct EditorView: View {
             EditorMenuBridge.shared.attachEditor(undoManager: undoManager, store: editorStore)
             refreshUndoAvailability()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange)) { note in
+    }
+
+    private var observedWorkspace: some View {
+        taskedWorkspace
+            .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange)) { note in
             guard let manager = note.object as? UndoManager, manager === undoManager else { return }
             refreshUndoAvailability()
             presentUndoToast(redo: false, actionName: manager.redoActionName)
@@ -744,7 +689,11 @@ struct EditorView: View {
             DispatchQueue.main.async { refreshUndoAvailability() }
         }
         .onChange(of: editorStore.revision) { _, _ in refreshUndoAvailability() }
-        .onDisappear {
+    }
+
+    var body: some View {
+        observedWorkspace
+            .onDisappear {
             recordingImportTask?.cancel()
             editorStore.recordingImportGeneration &+= 1
             editorStore.requestRecordingImports = { _, _ in }
@@ -762,6 +711,85 @@ struct EditorView: View {
             removeSpaceKeyMonitor()
             removeTitleEditingMouseMonitor()
             EditorMenuBridge.shared.detachEditor(undoManager: undoManager)
+        }
+    }
+
+    private var workspace: some View {
+        GeometryReader { window in
+            let layout = EditorWorkspaceLayout(size: window.size, screenSize: workspaceScreenSize)
+            // Docked studio layout: a slim title bar, the stage with its
+            // transport HUD, the inspector docked to the right edge, and the
+            // timeline spanning the full width below. Panels meet at hairlines.
+            VStack(spacing: 0) {
+                editorToolbar(layout: layout)
+                Rectangle().fill(EditorTheme.hairline).frame(height: 1)
+                GeometryReader { geometry in
+                    let automaticHeight = layout.timelineHeight(
+                        preferred: preferredTimelineHeight,
+                        availableHeight: geometry.size.height
+                    )
+                    let maximumHeight = max(geometry.size.height - 220, 150)
+                    let timelineHeight = userTimelineHeight > 0
+                        ? min(max(CGFloat(userTimelineHeight), 150), maximumHeight) : automaticHeight
+                    VStack(spacing: 0) {
+                        HStack(spacing: 0) {
+                            Group {
+                                if showsLibraryPanel {
+                                    EditorLibraryPanel(editorStore: editorStore) {
+                                        performWorkspaceReflow { showsLibraryPanel = false }
+                                    }
+                                    .frame(width: libraryPanelWidth)
+                                    .firstUseTourTarget("editor.library", in: .editor, highlight: .rounded(0))
+                                    .overlay(alignment: .trailing) { libraryResizeHandle }
+                                    .transition(.opacity)
+                                } else {
+                                    EditorLibraryRail { page in
+                                        EditorLibraryPanel.remember(page)
+                                        performWorkspaceReflow { showsLibraryPanel = true }
+                                    }
+                                    .firstUseTourTarget("editor.library", in: .editor, highlight: .rounded(0))
+                                    .transition(.opacity)
+                                }
+                            }
+                            .clipped()
+                            Rectangle().fill(EditorTheme.hairline).frame(width: 1)
+                            GeometryReader { stage in
+                                editorStage(size: stage.size, layout: layout)
+                            }
+                            .background(EditorTheme.stage)
+                            .onDrop(of: [EditorMediaDrag.mediaType, .fileURL], isTargeted: nil) { providers in
+                                defer { EditorMediaDrag.endLocalDrag() }
+                                return EditorMediaDrag.readAll(providers,
+                                    onFailure: { hostActions.reportError(appLocalized("无法读取拖入的素材，请重新拖入。")) }) { items in
+                                    let urls = items.compactMap { item -> URL? in
+                                        if case let .file(url) = item { return url }
+                                        return nil
+                                    }
+                                    let imported = editorStore.importMediaAssets(urls)
+                                    let local = items.first { if case .file = $0 { return false }; return true }
+                                    guard let asset = local.flatMap({ EditorMediaDrag.asset(for: $0, in: editorStore) })
+                                        ?? imported.first else { return }
+                                    place(EditorMediaPlacement(asset: asset))
+                                }
+                            }
+                            if showsInspector {
+                                Rectangle().fill(EditorTheme.hairline).frame(width: 1)
+                                    .overlay { inspectorResizeHandle }
+                                    .zIndex(2)
+                                editorInspectorColumn()
+                                    .transition(.opacity)
+                            }
+                        }
+                        Rectangle().fill(EditorTheme.hairline).frame(height: 1)
+                            .overlay { timelineResizeHandle(current: timelineHeight, maximum: maximumHeight) }
+                            .zIndex(2)
+                        timeline(panelHeight: timelineHeight, layout: layout)
+                            .background(EditorTheme.panelSurface)
+                            .firstUseTourTarget("editor.timeline", in: .editor, highlight: .rounded(0))
+                    }
+                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                }
+            }
         }
     }
 

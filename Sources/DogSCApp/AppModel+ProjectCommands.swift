@@ -1053,6 +1053,64 @@ extension AppModel {
         }
     }
 
+    func setRecordingBackgroundMode(_ mode: CameraBackgroundMode) {
+        var settings = recordingCameraBackground
+        settings.mode = mode
+        recordingCameraBackground = settings
+    }
+
+    func chooseRecordingCameraBackgroundImage() async {
+        let urls = await AppFilePanel.open { panel in
+            panel.title = appLocalized("选择摄像头背景")
+            panel.prompt = appLocalized("使用这张图片")
+            panel.allowsMultipleSelection = false
+            panel.canChooseDirectories = false
+            panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
+        }
+        guard let sourceURL = urls?.first else { return }
+        do {
+            let retained = try CameraBackgroundAsset.retain(from: sourceURL)
+            var settings = recordingCameraBackground
+            settings.mode = .image
+            settings.imageSource = .systemImage(absolutePath: retained.path)
+            recordingCameraBackground = settings
+        } catch {
+            errorMessage = appErrorDescription(error)
+        }
+    }
+
+    func cameraBackgroundForProject(
+        _ settings: CameraBackgroundSettings,
+        session: RecordingSession
+    ) -> CameraBackgroundSettings {
+        guard settings.mode == .image else { return settings }
+        switch settings.imageSource {
+        case .builtIn:
+            return settings
+        case let .systemImage(absolutePath):
+            do {
+                let imported = try ProjectStore.importWallpaper(
+                    from: URL(fileURLWithPath: absolutePath),
+                    session: session
+                )
+                var copy = settings
+                copy.imageSource = .projectImage(relativePath: imported.relativePath)
+                return copy
+            } catch {
+                errorMessage = appErrorDescription(error)
+                var fallback = settings
+                fallback.mode = .blur
+                return fallback
+            }
+        case .projectImage:
+            return settings
+        case nil:
+            var fallback = settings
+            fallback.mode = .blur
+            return fallback
+        }
+    }
+
     func selectCamera(_ device: CaptureDeviceInfo?) {
         selectCamera(device, clearingError: true)
     }

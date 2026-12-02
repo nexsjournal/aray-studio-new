@@ -24,6 +24,7 @@ struct AppLineIcon: View {
         // EDT-078 additions.
         case ellipsis, sidebar, star, starFilled, export, wand, clear, text, image
         case shape, line, subtitle, select, spotlight, duplicate, radius, rotate, note, stack, eyedropper, keyboard, editorLayout, lens, overlayStack, regionBlur
+        case flipHorizontal
     }
 
     let kind: Kind
@@ -178,6 +179,12 @@ struct AppLineIcon: View {
                 line([(6.5, 10), (13.5, 10)]); line([(8.5, 8), (6.5, 10), (8.5, 12)]); line([(11.5, 8), (13.5, 10), (11.5, 12)])
             case .swap:
                 line([(3.5, 10), (16.5, 10)]); line([(6, 7.5), (3.5, 10), (6, 12.5)]); line([(14, 7.5), (16.5, 10), (14, 12.5)])
+            case .flipHorizontal:
+                line([(3.5, 6), (16.5, 6)])
+                line([(3.5, 6), (6, 4.2)]); line([(3.5, 6), (6, 7.8)])
+                line([(16.5, 6), (14, 4.2)]); line([(16.5, 6), (14, 7.8)])
+                closed([(3.5, 16.5), (8.7, 8.5), (8.7, 16.5)])
+                closed([(16.5, 16.5), (11.3, 8.5), (11.3, 16.5)])
             case .move:
                 line([(10, 3.5), (10, 16.5)]); line([(3.5, 10), (16.5, 10)])
                 line([(8, 5.5), (10, 3.5), (12, 5.5)]); line([(8, 14.5), (10, 16.5), (12, 14.5)])

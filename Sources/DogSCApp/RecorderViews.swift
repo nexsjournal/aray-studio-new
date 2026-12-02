@@ -282,6 +282,16 @@ struct RecordingBar: View {
                     ? "添加录制标记（⌃⌥M）；保存到项目，不会录入画面"
                     : "添加录制标记；全局快捷键不可用，请使用此按钮"))
             RecorderMemoButton(size: 36)
+            RecorderPopoverButton(id: "recording-color", title: "色彩调整", width: 32, height: 36) {
+                EditorSymbol("slider.horizontal.3", size: 13)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(RecorderStyle.muted)
+                    .frame(width: 32, height: 36)
+            } panel: {
+                RecorderPopoverSurface {
+                    CameraColorControls(model: model)
+                }
+            }
             recordingActionButton(icon: model.isRecordingPaused ? "play.fill" : "pause.fill",
                 accessibilityLabel: model.isRecordingPaused ? "继续录制" : "暂停录制",
                 accessibilityIdentifier: RecorderAccessibilityID.recordingPauseResume,

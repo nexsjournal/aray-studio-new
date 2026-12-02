@@ -482,6 +482,8 @@ public enum CameraShape: String, CaseIterable, Codable, Hashable, Identifiable, 
     case vertical = "纵向"
     case original = "原始比例"
     case circle = "圆形"
+    case splitHalf = "并列半屏"
+    case splitThird = "并列三分之一"
 
     public var id: String { rawValue }
 
@@ -1135,6 +1137,8 @@ public struct CameraStyle: Codable, Equatable, Sendable {
     /// mask's canvas rect.
     public var contentScale: Double
     public var beauty: CameraBeautySettings
+    public var color: CameraColorSettings
+    public var background: CameraBackgroundSettings
 
     public init(
         shape: CameraShape = .square,
@@ -1148,7 +1152,9 @@ public struct CameraStyle: Codable, Equatable, Sendable {
         scaleDuringZoom: Double = 0.7,
         contentPosition: NormalizedPoint = NormalizedPoint(x: 0.5, y: 0.5),
         contentScale: Double = 1,
-        beauty: CameraBeautySettings = CameraBeautySettings()
+        beauty: CameraBeautySettings = CameraBeautySettings(),
+        color: CameraColorSettings = CameraColorSettings(),
+        background: CameraBackgroundSettings = CameraBackgroundSettings()
     ) {
         self.shape = shape
         self.position = position
@@ -1162,12 +1168,14 @@ public struct CameraStyle: Codable, Equatable, Sendable {
         self.contentPosition = contentPosition
         self.contentScale = contentScale
         self.beauty = beauty
+        self.color = color
+        self.background = background
     }
 
     private enum CodingKeys: String, CodingKey {
         case isFullscreen, shape, position, size, borderWidth, shadowStrength
         case roundness, isMirrored, isHidden, scaleDuringZoom
-        case contentPosition, contentScale, beauty
+        case contentPosition, contentScale, beauty, color, background
     }
 
     public init(from decoder: any Decoder) throws {
@@ -1189,6 +1197,14 @@ public struct CameraStyle: Codable, Equatable, Sendable {
         ) ?? NormalizedPoint(x: 0.5, y: 0.5)
         contentScale = try container.decodeIfPresent(Double.self, forKey: .contentScale) ?? 1
         beauty = try container.decodeIfPresent(CameraBeautySettings.self, forKey: .beauty) ?? CameraBeautySettings()
+        color = try container.decodeIfPresent(
+            CameraColorSettings.self,
+            forKey: .color
+        ) ?? CameraColorSettings()
+        background = try container.decodeIfPresent(
+            CameraBackgroundSettings.self,
+            forKey: .background
+        ) ?? CameraBackgroundSettings()
     }
 }
 
