@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="Resources/AppIconMaster.png" width="128" alt="DogSC">
+  <img src="Resources/AppIconMaster.png" width="128" alt="ARay Studio">
 </p>
 
-<h1 align="center">DogSC</h1>
+<h1 align="center">ARay Studio</h1>
 
 <p align="center">
-  <b>录得清楚，剪得轻松，运镜自然。</b><br>
-  macOS 原生的录屏与轻量剪辑工具。
+  <b>屏幕讲清楚，镜头也好看。</b><br>
+  macOS 原生的录屏、人像美化与轻量剪辑工作台。
 </p>
 
 <p align="center">
@@ -17,71 +17,84 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/laogou717/dogsc/releases/latest"><b>下载</b></a>
+  <a href="https://github.com/nexsjournal/aray-studio-new/releases">Releases</a>
   &nbsp;·&nbsp;
   <a href="#从源码构建">从源码构建</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/laogou717/dogsc/issues">反馈问题</a>
+  <a href="https://github.com/nexsjournal/aray-studio-new/issues">反馈问题</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="DogSC 编辑器：画面预览、背景设置与多轨时间线">
+  <img src="docs/images/editor.png" alt="ARay Studio 编辑器：画面预览、摄像头设置与多轨时间线">
 </p>
 
-## 功能
+ARay Studio 把「录屏」和「出镜」放进同一个工作台。它保留了完整的屏幕录制、多轨剪辑和导出能力，同时把摄像头画面做成了可实时调整的一层：不用绿幕，也不用先录完再进后期，人物背景、肤色和构图在录制时就能确定下来。
+
+## 这一版的重点
+
+- **实时背景替换**：用系统 Vision 在本地完成人像分割，可切换模糊、纯色、本地图片，或直接使用内置工作室背景。
+- **六套内置场景**：意式风、原木风、海浪风、侘寂风、赛博风、新中式风。默认从意式风开始，原木风紧随其后。
+- **自动色调匹配**：选择内置背景后，会自动开启色彩调整并套用对应的肤色方案；也可以在色温、色相、亮度、暗部、曝光和饱和度上继续微调，一键重置。
+- **美颜与瘦脸**：磨皮、美白之外，新增下半脸几何收缩的瘦脸滑杆；人脸跟踪和遮罩做了时间平滑，减少边缘跳动和画面闪烁。
+- **多种人物布局**：默认悬浮形状、并列 1/2、屏幕 2/3 + 人物 1/3、右下 1/5 圆角卡片；实时悬浮窗和录制后的初始构图会保持一致。
+- **正确的合成层级**：摄像头画面位于屏幕之上、视觉特效之下，时间线里的动画、贴纸和叠加视频不会再被摄像头层盖住。
+
+<p align="center">
+  <img src="docs/images/motion.png" alt="ARay Studio 运镜：缩放焦点、曲线与时间线片段">
+</p>
+
+## 从录制到成片
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <b>录制</b><br>
-      显示器、窗口、区域，或用数据线连接的 iPhone／iPad。同时录摄像头、麦克风和系统声音。
+      显示器、窗口、区域，或通过数据线连接 iPhone／iPad。可同时采集摄像头、麦克风与系统声音。
     </td>
     <td width="50%" valign="top">
+      <b>出镜画面</b><br>
+      人像抠像、背景替换、磨皮美白、瘦脸、色温与曝光调整；支持镜像和多种悬浮布局。
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
       <b>剪辑</b><br>
-      分割、裁剪、重排、变速与恢复剪辑。缩略图和波形随时切换，边界自动吸附。
+      分割、裁剪、重排、变速和恢复片段；缩略图与波形切换，边界自动吸附，标记点可快速找回口误和重点。
+    </td>
+    <td valign="top">
+      <b>运镜与构图</b><br>
+      光标跟随、手动缩放、屏幕 3D、倾斜透视与聚焦虚化；比例、裁切、圆角、阴影、背景和样机外框。
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <b>运镜</b><br>
-      自动跟随光标与手动缩放；屏幕 3D 的倾斜、透视与聚焦虚化；开场动效。
+      <b>声音与字幕</b><br>
+      系统声音、麦克风、音乐与音效分轨处理；双语字幕、字体与出场动画，支持 SRT 导入导出。
     </td>
     <td valign="top">
-      <b>画面</b><br>
-      比例、裁切、留白、圆角、阴影、背景与样机外框；贴图、柔化与突出；场景预设。
+      <b>动效与素材</b><br>
+      Rive 与 Motion 动效、贴纸、画中画视频和场景预设；素材箱引用原文件，修改参数即时生效。
     </td>
   </tr>
   <tr>
-    <td valign="top">
-      <b>光标与摄像头</b><br>
-      光标样式、点击反馈、静止隐藏与时间校准；摄像头布局与出场动画。
-    </td>
     <td valign="top">
       <b>导出</b><br>
-      MP4 或 M4A；原始素材、1080p、1440p、4K；30／60 FPS。项目随时可以继续编辑。
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <b>素材与声音</b><br>
-      素材箱只引用原文件；视频画中画或铺满、背景音乐与音效，有人说话时音乐自动压低。
+      MP4 或 M4A；原始素材、1080p、1440p、4K；30／60 FPS。项目可继续打开编辑。
     </td>
     <td valign="top">
-      <b>字幕与动效</b><br>
-      双语字幕、多种字体与出场动画，导入导出 SRT；Rive 与 DogSC Motion 动效，参数可直接改。
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <b>AI 助手</b><br>
-      连接你自己的 Codex 或 API Key，直接说要做什么：生成字幕、配音乐、原创动效。每次修改都能一步撤销；也可以在 Claude Code、Codex 里通过 MCP 编辑 DogSC 项目。
+      <b>AI 与自动化</b><br>
+      连接自己的 Codex 或 API Key 生成字幕、音乐和动效；也可通过 MCP 在 Claude Code、Codex 中编辑项目。
     </td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/motion.png" alt="DogSC 运镜：缩放焦点、曲线与时间线片段">
-</p>
+## 录制前可以先做
+
+1. 在摄像头设置里选一个背景，或导入自己的房间、海报、纯色画面。
+2. 让内置背景自动匹配肤色；如果现场灯光不同，再微调色温、曝光和饱和度。
+3. 打开美颜，按需要调整磨皮、美白和瘦脸。
+4. 选择悬浮、并列或右下卡片布局，确认录制时的画面关系。
+5. 开始录制；背景和色调会随摄像头画面实时生效，并在编辑和导出时保持一致。
 
 ## 小技巧
 
@@ -92,12 +105,12 @@
 
 ## 开始使用
 
-1. 从 [Releases](https://github.com/laogou717/dogsc/releases/latest) 下载 DMG，把 DogSC 拖入「应用程序」。
+1. 从 [Releases](https://github.com/nexsjournal/aray-studio-new/releases) 获取构建包，或按下方步骤从源码构建。
 2. 按引导开启屏幕录制与辅助功能权限，麦克风和摄像头按需授权。
 3. 界面语言在「设置 → 通用」中切换，即时生效。
 
 > [!NOTE]
-> 当前测试版使用 Apple Development 签名，尚未经过 Apple 公证。首次打开如被拦截，请在「系统设置 → 隐私与安全性」中点「仍要打开」（[Apple 说明](https://support.apple.com/zh-cn/102445)）。请只从本仓库的 Releases 下载。
+> 当前开发版使用 Apple Development 签名，尚未经过 Apple 公证。首次打开如被拦截，请在「系统设置 → 隐私与安全性」中点「仍要打开」（[Apple 说明](https://support.apple.com/zh-cn/102445)）。请只从本仓库的 Releases 下载。
 
 ## 从源码构建
 
@@ -107,22 +120,23 @@
 <br>
 
 ```bash
-git clone https://github.com/laogou717/dogsc.git
-cd dogsc
+git clone https://github.com/nexsjournal/aray-studio-new.git
+cd aray-studio-new
 
 # 找到自己证书的 40 位 SHA-1 指纹
 security find-identity -v -p codesigning
 
-DOGSC_SIGNING_IDENTITY="<SHA-1 指纹>" bash build-app.sh
-open ".build/local/DogSC Dev.app"
+ARAY_SIGNING_IDENTITY="<SHA-1 指纹>" bash build-app.sh
 ```
 
-- 脚本完成 Release 编译，组装图标、字体、本地化与 Sparkle，并签名整个 App。单独 `swift build` 不会生成 `.app`。
-- 开发版 `DogSC Dev`（`cn.laogou.dogsc.dev`）与正式版的偏好和系统权限相互独立，也不接收正式版更新。
+- 脚本完成 Release 编译，组装图标、字体、本地化、背景素材与 Sparkle，并签名整个 App。单独 `swift build` 不会生成 `.app`。
+- 开发版与正式版的偏好和系统权限相互独立，也不接收正式版更新。
 - Xcode 不在 `/Applications` 时，用 `DEVELOPER_DIR` 指定位置。首次构建需要联网下载 Sparkle。
 
 </details>
 
-## 许可
+## 许可与沿革
 
 源代码采用 [MIT License](LICENSE)。随附字体遵循其自身许可，见 [字体说明](Resources/Fonts/README.md)。
+
+ARay Studio 基于上游项目的 MIT 许可代码继续开发：录制、剪辑和时间线底座来自上游；人像背景、自动色调、美颜瘦脸、镜头布局与合成层级修复为 ARay Studio 新增。

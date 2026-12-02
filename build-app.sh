@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 project_root="$PWD"
 app_output="$project_root/.build/local/DogSC Dev.app"
-signing_identity="${DOGSC_SIGNING_IDENTITY:-}"
+signing_identity="${ARAY_SIGNING_IDENTITY:-${IRIS_SIGNING_IDENTITY:-${DOGSC_SIGNING_IDENTITY:-}}}"
 
 if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]]; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -16,7 +16,7 @@ if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
   exit 1
 fi
 if [[ ! "$signing_identity" =~ ^[[:xdigit:]]{40}$ ]]; then
-  echo "Set DOGSC_SIGNING_IDENTITY to your Apple Development certificate's SHA-1 fingerprint." >&2
+  echo "Set ARAY_SIGNING_IDENTITY to your Apple Development certificate's SHA-1 fingerprint." >&2
   echo "List available identities with: security find-identity -v -p codesigning" >&2
   exit 1
 fi
