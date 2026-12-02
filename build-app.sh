@@ -4,8 +4,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 project_root="$PWD"
-app_output="$project_root/.build/local/ARay Studio.app"
+if [[ -w /Applications ]]; then
+  default_app_dir="/Applications"
+else
+  default_app_dir="$HOME/Applications"
+fi
+app_output="${ARAY_APP_OUTPUT:-$default_app_dir/ARay Studio.app}"
 signing_identity="${ARAY_SIGNING_IDENTITY:-${IRIS_SIGNING_IDENTITY:-${DOGSC_SIGNING_IDENTITY:-}}}"
+dev_bundle_id="com.araystudio.app.dev"
 
 if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]]; then
   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -44,10 +50,17 @@ cp "$binary_dir/dogsc-mcp" "$app/Contents/MacOS/dogsc-mcp"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleName ARay Studio' "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName ARay Studio' "$app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier cn.laogou.dogsc.dev' "$app/Contents/Info.plist"
-cp Resources/AppIcon.icns "$app/Contents/Resources/"
-cp Resources/Assets.car "$app/Contents/Resources/"
-for resource in en.lproj zh-Hans.lproj Fonts Onboarding Support Agent CameraBackgrounds; do
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $dev_bundle_id" "$app/Contents/Info.plist"
+if [[ "$dev_bundle_id" == *.dev ]]; then
+  cp Resources/AppIconDev.icns "$app/Contents/Resources/AppIconDev.icns"
+  cp Resources/AssetsDev.car "$app/Contents/Resources/Assets.car"
+  /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile AppIconDev' "$app/Contents/Info.plist"
+else
+  cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+  cp Resources/Assets.car "$app/Contents/Resources/Assets.car"
+  /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile AppIcon' "$app/Contents/Info.plist"
+fi
+for resource in en.lproj zh-Hans.lproj Fonts Onboarding Support Agent CameraBackgrounds CursorStyles; do
   ditto "Resources/$resource" "$app/Contents/Resources/$resource"
   diff -qr "Resources/$resource" "$app/Contents/Resources/$resource"
 done

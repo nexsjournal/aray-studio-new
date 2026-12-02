@@ -55,8 +55,8 @@ final class DogSCApplicationDelegate: NSObject,
         AppPreferences.applyAppearancePreferenceToOpenWindows()
         NSApplication.shared.setActivationPolicy(.regular)
         // APP-001 / UX-024 / APP-004: 应用图标为单一品牌资产（Info.plist
-        // CFBundleIconFile -> AppIcon.icns），Dock、切换器与编辑器工具栏
-        // 统一使用打包图标，不再在运行时更换。
+        // 指定的打包图标），Dock、切换器与编辑器工具栏统一使用打包图标，
+        // 不再在运行时更换。
         let model = AppModel()
         self.model = model
         recordingMarkerHotKey = RecordingMarkerHotKey(model: model)

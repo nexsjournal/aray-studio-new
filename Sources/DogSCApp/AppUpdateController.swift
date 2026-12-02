@@ -6,12 +6,12 @@ import Sparkle
 ///
 /// Local development deliberately uses a different bundle identifier. It may
 /// render the update controls for visual review, but it must never replace
-/// `DogSC Dev.app` with a formal `DogSC.app` release.
+/// the development build with a formal ARay Studio release.
 @MainActor
 final class AppUpdateController: ObservableObject {
     static let shared = AppUpdateController()
 
-    static let formalBundleIdentifier = "cn.laogou.dogsc"
+    static let formalBundleIdentifier = "com.araystudio.app"
 
     @Published private(set) var isReady = false
     @Published private(set) var automaticallyChecksForUpdates = false

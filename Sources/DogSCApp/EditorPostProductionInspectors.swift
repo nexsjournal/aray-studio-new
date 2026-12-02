@@ -60,7 +60,7 @@ extension EditorStore {
         let local = library ?? ProjectFiles.package.map { AssetLibrary.projectAssets(in: $0) }
         for input in urls {
             var url = input
-            if url.pathExtension.lowercased() == "dogscproject" {
+            if ProjectStore.isProjectPackage(url) {
                 recordingProjects.append(url)
                 continue
             }

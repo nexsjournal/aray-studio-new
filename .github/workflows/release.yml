@@ -21,7 +21,7 @@ jobs:
           private_files="$(git ls-files -- \
             'Tests/**' 'AGENTS.md' '.env' '.env.*' '**/.env' '**/.env.*' \
             '*.p12' '*.pfx' '*.pem' '*.p8' '*.key' '*.keychain-db' \
-            '*.dogscproject/**' '*.silkyproject/**' '*.log' '*.ips' '*.trace/**')"
+            '*.arayproj/**' '*.dogscproject/**' '*.silkyproject/**' '*.log' '*.ips' '*.trace/**')"
           if [[ -n "$private_files" ]]; then
             echo "::error::Local-only files must not be committed to a release."
             printf '%s\n' "$private_files"
@@ -190,7 +190,7 @@ jobs:
           grep -F 'flags=0x10000(runtime)' <<< "$signature_details"
           ! grep -F 'Signature=adhoc' <<< "$signature_details"
           ! grep -F 'TeamIdentifier=not set' <<< "$signature_details"
-          grep -F 'identifier "cn.laogou.dogsc"' <<< "$requirements"
+          grep -F 'identifier "com.araystudio.app"' <<< "$requirements"
           grep -F 'anchor apple generic' <<< "$requirements"
           for executable in DogSC dogsc-mcp; do
             [[ "$(lipo -archs "$app/Contents/MacOS/$executable")" = arm64 ]]

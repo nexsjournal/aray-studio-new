@@ -200,10 +200,10 @@ struct CursorRenderSource: @unchecked Sendable {
     let metrics: CursorAssetMetrics
 }
 
-/// 光标样式目录。自 2026-08-16 起，全部样式在运行时直接读取 macOS
-/// 系统光标图像（NSCursor.image + hotSpot）：不打包任何图片，样式永远
-/// 跟随用户当前系统的外观（包括系统大版本的光标 redesign）。旧项目里
-/// 已删除的生成样式 ID 由 resolvedAsset(for:) 回落到系统箭头。
+/// 光标样式目录。系统样式在运行时读取 macOS 光标图像（NSCursor.image +
+/// hotSpot），跟随当前系统外观；七个贴纸样式使用设计稿裁切的透明 PNG，
+/// 原始触控圆点继续作为默认项。旧项目里已删除的生成样式 ID 由
+/// resolvedAsset(for:) 回落到系统箭头。
 /// 2026-08-21：放大时的模糊根因是系统位图只有 1x/2x 表示；对系统仅提供
 /// 低位图的手/十字准星样式，改用系统自身的矢量 PDF 渲染到目标像素尺寸。
 enum CursorAssetLibrary {
@@ -212,12 +212,26 @@ enum CursorAssetLibrary {
     /// longer injected before the user has made a color decision.
     static let defaultClickColor = HexColor(rgb24: 0xED_A6_47)
 
-    /// Keep the inspector deliberately small. Automatic playback still needs
-    /// every runtime system cursor below, but those internal forms are not
-    /// separate style choices: “系统” follows them as the recording changes.
-    /// Keep explicit hiding available alongside the two visible styles.
+    /// The inspector shows the original touch dot first, then seven sticker
+    /// styles, then the “系统” and “始终隐藏” utility choices. Automatic
+    /// playback still needs every runtime system cursor below, but those
+    /// internal forms are not separate style choices.
     static var availableAssets: [ResolvedCursorAsset] {
-        cachedAllAssets.filter { $0.id == .automatic || $0.id == .touchDot || $0.id == .hidden }
+        let styleIDs: [CursorAssetID] = [
+            .touchDot,
+            .customArrow,
+            .customHand,
+            .customPaw,
+            .customOutlineArrow,
+            .customPaperPlane,
+            .customPen,
+            .customPixelArrow,
+            .automatic,
+            .hidden,
+        ]
+        return styleIDs.compactMap { id in
+            cachedAllAssets.first(where: { $0.id == id })
+        }
     }
 
     static var renderAssets: [ResolvedCursorAsset] {
@@ -331,7 +345,7 @@ enum CursorAssetLibrary {
                 ),
                 vectorSource: nil
             ),
-        ]
+        ] + customCursorAssets()
     }()
 
     private static let cachedMetricsByAssetID: [CursorAssetID: CursorAssetMetrics] =
@@ -352,6 +366,89 @@ enum CursorAssetLibrary {
             (.systemClosedHand, .closedHand),
             (.systemNotAllowed, .operationNotAllowed),
         ]
+    }
+
+    /// 七个贴纸样式直接使用设计稿裁切的透明 PNG，避免手绘近似造成的
+    /// 轮廓和像素细节偏差。`touchDot` 仍使用原有的触控圆点，作为默认项。
+    private static func customCursorAssets() -> [ResolvedCursorAsset] {
+        [
+            rasterCursorAsset(
+                id: .customArrow,
+                displayName: "箭头",
+                resourceName: "arrow",
+                hotspot: CursorAssetPoint(x: 0.067, y: 0.014)
+            ),
+            rasterCursorAsset(
+                id: .customHand,
+                displayName: "手势",
+                resourceName: "hand",
+                hotspot: CursorAssetPoint(x: 0.368, y: 0.011)
+            ),
+            rasterCursorAsset(
+                id: .customPaw,
+                displayName: "爪印",
+                resourceName: "paw",
+                hotspot: CursorAssetPoint(x: 0.5, y: 0.5)
+            ),
+            rasterCursorAsset(
+                id: .customOutlineArrow,
+                displayName: "线框箭头",
+                resourceName: "outline-arrow",
+                hotspot: CursorAssetPoint(x: 0.054, y: 0.011)
+            ),
+            rasterCursorAsset(
+                id: .customPaperPlane,
+                displayName: "纸飞机",
+                resourceName: "paper-plane",
+                hotspot: CursorAssetPoint(x: 0.045, y: 0.014)
+            ),
+            rasterCursorAsset(
+                id: .customPen,
+                displayName: "钢笔",
+                resourceName: "pen",
+                hotspot: CursorAssetPoint(x: 0.059, y: 0.009)
+            ),
+            rasterCursorAsset(
+                id: .customPixelArrow,
+                displayName: "像素箭头",
+                resourceName: "pixel-arrow",
+                hotspot: CursorAssetPoint(x: 0.075, y: 0.006)
+            ),
+        ].compactMap { $0 }
+    }
+
+    private static func rasterCursorAsset(
+        id: CursorAssetID,
+        displayName: String,
+        resourceName: String,
+        hotspot: CursorAssetPoint
+    ) -> ResolvedCursorAsset? {
+        guard let url = Bundle.main.url(
+            forResource: resourceName,
+            withExtension: "png",
+            subdirectory: "CursorStyles"
+        ), let image = NSImage(contentsOf: url) else { return nil }
+        let bitmap = image.representations
+            .compactMap { $0 as? NSBitmapImageRep }
+            .max {
+                max($0.pixelsWide, $0.pixelsHigh)
+                    < max($1.pixelsWide, $1.pixelsHigh)
+            }
+        let width = Double(bitmap?.pixelsWide ?? Int(image.size.width))
+        let height = Double(bitmap?.pixelsHigh ?? Int(image.size.height))
+        guard width > 0, height > 0 else { return nil }
+        image.size = NSSize(width: width, height: height)
+        return ResolvedCursorAsset(
+            id: id,
+            displayName: displayName,
+            image: image,
+            metrics: CursorAssetMetrics(
+                hotspot: hotspot,
+                intrinsicSize: CursorAssetSize(width: width, height: height),
+                clickColor: defaultClickColor
+            ),
+            vectorSource: nil
+        )
     }
 
     private static func touchDotAsset() -> ResolvedCursorAsset {

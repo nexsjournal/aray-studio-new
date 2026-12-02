@@ -156,7 +156,7 @@ extension EditorView {
         guard pendingRecordingImport == nil, recordingImportTask == nil else { return }
         EditorImportFilePicker.choose(
             directory: hostActions.projectPackageURL()?.deletingLastPathComponent() ?? ProjectStore.savedProjectsFolder,
-            extensions: ["dogscproject"]
+            extensions: ProjectStore.projectPackageExtensions
         ) { urls in prepareRecordingImports(urls, at: nil) }
     }
     func prepareRecordingImports(_ urls: [URL], at time: TimeInterval?) {

@@ -129,7 +129,7 @@ security find-identity -v -p codesigning
 ARAY_SIGNING_IDENTITY="<SHA-1 指纹>" bash build-app.sh
 ```
 
-- 脚本完成 Release 编译，组装图标、字体、本地化、背景素材与 Sparkle，并签名整个 App，产物位于 `.build/local/ARay Studio.app`。单独 `swift build` 不会生成 `.app`。
+- 脚本完成 Release 编译，组装图标、字体、本地化、背景素材与 Sparkle，并签名整个 App。产物默认安装到 `/Applications/ARay Studio.app`（无写权限时回退到 `~/Applications`），便于在“应用程序”、Spotlight 和 Launchpad 中直接搜索。单独 `swift build` 不会生成 `.app`。
 - 开发版与正式版的偏好和系统权限相互独立，也不接收正式版更新。
 - Xcode 不在 `/Applications` 时，用 `DEVELOPER_DIR` 指定位置。首次构建需要联网下载 Sparkle。
 

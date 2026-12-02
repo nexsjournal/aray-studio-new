@@ -547,6 +547,16 @@ public struct CursorAssetID: RawRepresentable, Codable, Hashable, Identifiable, 
     public static let touchDot = CursorAssetID(rawValue: "system.touch-dot")
     public static let hidden = CursorAssetID(rawValue: "system.hidden")
 
+    // 内置贴纸样式：对应参考图中的七个图形。`touchDot` 继续承载原始
+    // 触控圆点并作为默认项，保证旧项目无需迁移。
+    public static let customArrow = CursorAssetID(rawValue: "custom.arrow")
+    public static let customHand = CursorAssetID(rawValue: "custom.hand")
+    public static let customPaw = CursorAssetID(rawValue: "custom.paw")
+    public static let customOutlineArrow = CursorAssetID(rawValue: "custom.outline-arrow")
+    public static let customPaperPlane = CursorAssetID(rawValue: "custom.paper-plane")
+    public static let customPen = CursorAssetID(rawValue: "custom.pen")
+    public static let customPixelArrow = CursorAssetID(rawValue: "custom.pixel-arrow")
+
     // 已退役的生成样式 ID：保留常量仅供旧项目解码，资源目录中已无
     // 对应资产，解析时统一回落到系统箭头。
 
@@ -618,7 +628,7 @@ public struct CursorStyle: Codable, Equatable, Sendable {
     }
 
     public init(
-        assetID: CursorAssetID = .automatic,
+        assetID: CursorAssetID = .touchDot,
         size: Double = 1.25,
         hideWhenIdle: Bool = false,
         idleDelay: Double = 1.2,

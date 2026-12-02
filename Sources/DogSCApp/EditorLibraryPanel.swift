@@ -314,7 +314,7 @@ struct EditorMediaLibrary: View, Equatable {
     }
 
     static let extensions = ["mov", "mp4", "m4v", "png", "jpg", "jpeg", "heic", "gif", "webp", "tiff",
-                             "mp3", "m4a", "wav", "aiff", "aif", "aac", "caf", "flac", "html", "dmhtml", "dogscproject"]
+                             "mp3", "m4a", "wav", "aiff", "aif", "aac", "caf", "flac", "html", "dmhtml"] + ProjectStore.projectPackageExtensions
 
     var body: some View {
         ScrollViewReader { proxy in

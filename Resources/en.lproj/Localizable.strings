@@ -444,6 +444,13 @@
 "握拳手" = "Closed Hand";
 "禁止" = "Not Allowed";
 "触控圆点" = "Touch Dot";
+"箭头" = "Arrow";
+"手势" = "Hand";
+"爪印" = "Paw";
+"线框箭头" = "Outline Arrow";
+"纸飞机" = "Paper Plane";
+"钢笔" = "Pen";
+"像素箭头" = "Pixel Arrow";
 
 /* Scene presets and inspector clarity — 2026-09-06 */
 "场景" = "Scene";

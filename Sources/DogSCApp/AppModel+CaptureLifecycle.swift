@@ -418,7 +418,8 @@ extension AppModel {
 
     func chooseProjectSaveDestination() async -> URL? {
         guard let sessionURL = currentSession?.packageURL else { return nil }
-        let name = sanitizedProjectFilename(project.title) + ".dogscproject"
+        let name = sanitizedProjectFilename(project.title)
+            + ".\(ProjectStore.projectPackageExtension)"
         let destination = await AppFilePanel.save { panel in
             panel.title = String(format: appLocalized("保存 %@ 项目"), AppIdentity.displayName)
             panel.prompt = appLocalized("保存项目")

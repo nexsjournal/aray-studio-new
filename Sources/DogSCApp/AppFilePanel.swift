@@ -12,7 +12,7 @@ enum AppFilePanel {
     private static var buildWasReplaced = false
     private static var buildMonitor: (any DispatchSourceFileSystemObject)?
     private static let log = Logger(subsystem: "cn.laogou.dogsc", category: "file-panel")
-    private static let recordsTiming = Bundle.main.bundleIdentifier == "cn.laogou.dogsc.dev"
+    private static let recordsTiming = Bundle.main.bundleIdentifier == "com.araystudio.app.dev"
         && ProcessInfo.processInfo.environment["DOGSC_FILE_PANEL_TIMING"] == "1"
     private static var requestCount = 0
 
@@ -75,7 +75,7 @@ enum AppFilePanel {
     /// Development builds can be replaced while running. Watch their containing
     /// folder so picker clicks only consult a cached flag, never file metadata.
     static func monitorDevelopmentBuild() {
-        guard Bundle.main.bundleIdentifier == "cn.laogou.dogsc.dev", buildMonitor == nil,
+        guard Bundle.main.bundleIdentifier == "com.araystudio.app.dev", buildMonitor == nil,
               let path = Bundle.main.executableURL?.path,
               let identity = executableIdentity(at: path) else { return }
         let folder = Bundle.main.bundleURL.deletingLastPathComponent().path

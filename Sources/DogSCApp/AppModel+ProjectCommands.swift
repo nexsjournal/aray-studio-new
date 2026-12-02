@@ -578,7 +578,10 @@ extension AppModel {
             panel.prompt = appLocalized("打开")
             panel.message = appLocalized("选择要继续编辑的项目")
             panel.directoryURL = ProjectStore.savedProjectsFolder
-            EditorImportFileTypes.configure(panel, extensions: ["dogscproject", "silkyproject"])
+            EditorImportFileTypes.configure(
+                panel,
+                extensions: ProjectStore.projectPackageExtensions
+            )
         }) { [weak self] urls in
             guard let self, let selectedURL = urls?.first else { return }
             let packageURL = selectedURL.lastPathComponent == "project.json"

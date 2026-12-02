@@ -477,6 +477,15 @@ enum RecordingProjectNaming {
 }
 
 enum ProjectStore {
+    static let projectPackageExtension = "arayproj"
+    static let legacyProjectPackageExtensions = ["dogscproject", "silkyproject"]
+    static let projectPackageExtensions =
+        [projectPackageExtension] + legacyProjectPackageExtensions
+
+    static func isProjectPackage(_ url: URL) -> Bool {
+        projectPackageExtensions.contains(url.pathExtension.lowercased())
+    }
+
     private static let recentProjectsDefaultsKey = "cn.laogou.dogsc.recent-project-paths"
     @MainActor private static var systemRecentProjectsSynchronizationToken: UInt64 = 0
     private static var defaults: UserDefaults {
@@ -496,11 +505,17 @@ enum ProjectStore {
         let fallbackName = "录屏-\(formatter.string(from: createdAt))"
         let baseName = sanitizedPackageBaseName(preferredTitle) ?? fallbackName
         var packageURL = projectsFolder
-            .appendingPathComponent("\(baseName).dogscproject", isDirectory: true)
+            .appendingPathComponent(
+                "\(baseName).\(Self.projectPackageExtension)",
+                isDirectory: true
+            )
         var suffix = 2
         while FileManager.default.fileExists(atPath: packageURL.path) {
             packageURL = projectsFolder
-                .appendingPathComponent("\(baseName)-\(suffix).dogscproject", isDirectory: true)
+                .appendingPathComponent(
+                    "\(baseName)-\(suffix).\(Self.projectPackageExtension)",
+                    isDirectory: true
+                )
             suffix += 1
         }
         let mediaURL = packageURL.appendingPathComponent("media", isDirectory: true)
@@ -566,13 +581,13 @@ enum ProjectStore {
         let baseName = sanitized.isEmpty ? fallbackTitle : sanitized
 
         var destination = folder.appendingPathComponent(
-            "\(baseName).dogscproject",
+            "\(baseName).\(Self.projectPackageExtension)",
             isDirectory: true
         )
         var suffix = 2
         while FileManager.default.fileExists(atPath: destination.path) {
             destination = folder.appendingPathComponent(
-                "\(baseName)-\(suffix).dogscproject",
+                "\(baseName)-\(suffix).\(Self.projectPackageExtension)",
                 isDirectory: true
             )
             suffix += 1
@@ -581,9 +596,9 @@ enum ProjectStore {
     }
 
     static func moveSession(_ session: RecordingSession, to destinationURL: URL) throws -> RecordingSession {
-        let destination = destinationURL.pathExtension == "dogscproject"
+        let destination = Self.isProjectPackage(destinationURL)
             ? destinationURL
-            : destinationURL.appendingPathExtension("dogscproject")
+            : destinationURL.appendingPathExtension(Self.projectPackageExtension)
         let fm = FileManager.default
         let source = session.packageURL.standardizedFileURL.resolvingSymlinksInPath()
         guard try source.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
@@ -1288,7 +1303,7 @@ enum ProjectStore {
         )) ?? []
 
         let discovered = urls
-            .filter { $0.pathExtension == "dogscproject" }
+            .filter(Self.isProjectPackage)
             .sorted {
                 let left = (try? $0.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
                 let right = (try? $1.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
@@ -1355,7 +1370,13 @@ enum ProjectStore {
         guard !sanitized.isEmpty else { return currentURL }
 
         let parent = currentURL.deletingLastPathComponent()
-        var destination = parent.appendingPathComponent("\(sanitized).dogscproject", isDirectory: true)
+        let packageExtension = currentURL.pathExtension.isEmpty
+            ? Self.projectPackageExtension
+            : currentURL.pathExtension
+        var destination = parent.appendingPathComponent(
+            "\(sanitized).\(packageExtension)",
+            isDirectory: true
+        )
         guard destination.standardizedFileURL.path != currentURL.standardizedFileURL.path else {
             return currentURL
         }
@@ -1363,7 +1384,10 @@ enum ProjectStore {
         var suffix = 2
         while FileManager.default.fileExists(atPath: destination.path),
               destination.standardizedFileURL.path != currentURL.standardizedFileURL.path {
-            destination = parent.appendingPathComponent("\(sanitized)-\(suffix).dogscproject", isDirectory: true)
+            destination = parent.appendingPathComponent(
+                "\(sanitized)-\(suffix).\(packageExtension)",
+                isDirectory: true
+            )
             suffix += 1
         }
 
@@ -1413,7 +1437,7 @@ enum ProjectStore {
             options: [.skipsHiddenFiles]
         )) ?? []
         return urls
-            .filter { $0.pathExtension == "dogscproject" }
+            .filter(Self.isProjectPackage)
             .sorted {
                 let left = (try? $0.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast
                 let right = (try? $1.resourceValues(forKeys: keys).contentModificationDate) ?? .distantPast

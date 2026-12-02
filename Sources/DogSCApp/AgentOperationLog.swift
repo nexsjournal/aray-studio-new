@@ -7,7 +7,7 @@ import RecorderCore
 /// Nothing from this recorder is added to prompts, tool responses or the UI.
 final class AgentOperationLog: @unchecked Sendable {
     static let shared: AgentOperationLog? = {
-        guard Bundle.main.bundleIdentifier == "cn.laogou.dogsc.dev" else { return nil }
+        guard Bundle.main.bundleIdentifier == "com.araystudio.app.dev" else { return nil }
         return AgentOperationLog()
     }()
 

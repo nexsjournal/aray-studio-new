@@ -45,14 +45,14 @@ extension EditorTimelineView {
         let time = mainTrackDropTime(atX: point.x, width: width, duration: duration)
         return { items in
             let projects = items.compactMap { item -> URL? in
-                if case let .file(url) = item, url.pathExtension.lowercased() == "dogscproject" { return url }
+                if case let .file(url) = item, ProjectStore.isProjectPackage(url) { return url }
                 return nil
             }
             // A dropped project is imported into the bin wherever it landed:
             // the drop position would have nothing to say about it.
             if !projects.isEmpty { editorStore.requestRecordingImports(projects, nil) }
             guard let item = items.first(where: {
-                if case let .file(url) = $0 { return url.pathExtension.lowercased() != "dogscproject" }
+                if case let .file(url) = $0 { return !ProjectStore.isProjectPackage(url) }
                 return true
             }) else { return }
             // A file dragged out of the monitor brings its in and out marks:

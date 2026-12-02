@@ -18,7 +18,7 @@
     <key>CFBundleIconName</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>cn.laogou.dogsc</string>
+    <string>com.araystudio.app</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -50,6 +50,18 @@
             <string>Editor</string>
             <key>LSHandlerRank</key>
             <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.araystudio.project</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>DogSC 项目（兼容）</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
             <key>LSItemContentTypes</key>
             <array>
                 <string>cn.laogou.dogsc-project</string>
@@ -91,6 +103,26 @@
             </array>
             <key>UTTypeDescription</key>
             <string>ARay Studio 项目</string>
+            <key>UTTypeIdentifier</key>
+            <string>com.araystudio.project</string>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>arayproj</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>com.apple.package</string>
+            </array>
+            <key>UTTypeDescription</key>
+            <string>DogSC 项目</string>
             <key>UTTypeIdentifier</key>
             <string>cn.laogou.dogsc-project</string>
             <key>UTTypeTagSpecification</key>

@@ -26,7 +26,7 @@ struct EditorSessionMediaInputs: Equatable, Sendable {
 }
 
 /// The package name is the trustworthy identity for untouched/default-title
-/// projects. It is presentation-only: opening `Sample Project.dogscproject` must not
+/// projects. It is presentation-only: opening `Sample Project.arayproj` must not
 /// silently rewrite project.json merely to replace `未命名录制`.
 struct EditorProjectIdentity: Equatable, Sendable {
     static let defaultProjectTitle = "未命名录制"

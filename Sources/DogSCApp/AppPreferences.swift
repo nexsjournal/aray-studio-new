@@ -345,6 +345,31 @@ extension Notification.Name {
 }
 
 enum AppPreferences {
+    /// The app moved from DogSC identifiers to ARay Studio. Carry existing
+    /// settings into the new bundle domain exactly once so a rename does not
+    /// look like a fresh install.
+    static func migrateLegacyDefaultsIfNeeded() {
+        guard let current = Bundle.main.bundleIdentifier else { return }
+        let legacy: String?
+        switch current {
+        case "com.araystudio.app.dev":
+            legacy = "cn.laogou.dogsc.dev"
+        case "com.araystudio.app":
+            legacy = "cn.laogou.dogsc"
+        default:
+            legacy = nil
+        }
+        guard let legacy else { return }
+        let defaults = UserDefaults.standard
+        if let currentDomain = defaults.persistentDomain(forName: current),
+           !currentDomain.isEmpty {
+            return
+        }
+        guard let legacyDomain = defaults.persistentDomain(forName: legacy),
+              !legacyDomain.isEmpty else { return }
+        defaults.setPersistentDomain(legacyDomain, forName: current)
+    }
+
     private static let applicationLanguagesKey = "AppleLanguages"
     static let appearancePreferenceKey = "app.appearance"
     static let exportCompletionSoundEnabledKey =

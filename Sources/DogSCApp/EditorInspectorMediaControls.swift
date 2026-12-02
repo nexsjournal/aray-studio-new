@@ -6,15 +6,25 @@ import SwiftUI
 extension EditorInspectorView {
     var cursorInspector: some View {
         let cursorIsHidden = editorStore.sceneEditingPreviewProject.cursorStyle.assetID == .hidden
+        let styleAssets = cursorAssets.filter {
+            $0.id != .automatic && $0.id != .hidden
+        }
+        let utilityAssets = cursorAssets.filter {
+            $0.id == .automatic || $0.id == .hidden
+        }
 
         return VStack(alignment: .leading, spacing: EditorInterfaceSpacing.sectionGap) {
             EditorCursorStylePreview(style: editorStore.sceneEditingPreviewProject.cursorStyle)
             EditorInspectorSection("光标样式") {
-            EditorSegmentedControl(
-                options: cursorAssets.map(\.id),
-                title: { id in appLocalized(cursorAssets.first(where: { $0.id == id })?.displayName ?? "系统") },
-                selection: cursorBinding(\.assetID, actionName: "调整光标样式")
-            )
+                CursorAssetStylePicker(
+                    assets: styleAssets,
+                    selection: cursorBinding(\.assetID, actionName: "调整光标样式")
+                )
+                EditorSegmentedControl(
+                    options: utilityAssets.map(\.id),
+                    title: { id in appLocalized(utilityAssets.first(where: { $0.id == id })?.displayName ?? "系统") },
+                    selection: cursorBinding(\.assetID, actionName: "调整光标样式")
+                )
                 if !cursorIsHidden {
                     sliderRow(
                         "大小",
@@ -1054,6 +1064,100 @@ extension EditorInspectorView {
         )
     }
 
+}
+
+/// 八种内置光标以缩略图网格呈现：四列两行与参考图一致，选中态复用
+/// 编辑器现有的抬升底板，悬停只做轻微底色，不引入新的视觉语言。
+struct CursorAssetStylePicker: View {
+    let assets: [ResolvedCursorAsset]
+    @Binding var selection: CursorAssetID
+
+    @State private var hoveredID: CursorAssetID?
+
+    private let columns = Array(
+        repeating: GridItem(.flexible(), spacing: 6),
+        count: 4
+    )
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(assets) { asset in
+                let isSelected = selection == asset.id
+                Button {
+                    withAnimation(SpringMotion.settle) {
+                        selection = asset.id
+                    }
+                } label: {
+                    VStack(spacing: 5) {
+                        Group {
+                            if let image = asset.image {
+                                Image(nsImage: image)
+                                    .resizable()
+                                    .scaledToFit()
+                            } else {
+                                Color.clear
+                            }
+                        }
+                        .frame(width: 32, height: 34)
+                        Text(appLocalized(asset.displayName))
+                            .font(.appUI(
+                                size: 10.5,
+                                weight: isSelected ? .medium : .regular
+                            ))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(
+                        isSelected ? EditorTheme.primaryText : EditorTheme.secondaryText
+                    )
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background {
+                        if isSelected {
+                            EditorRaisedThumb(
+                                shape: RoundedRectangle(
+                                    cornerRadius: EditorInterfaceRadius.control,
+                                    style: .continuous
+                                )
+                            )
+                        } else {
+                            RoundedRectangle(
+                                cornerRadius: EditorInterfaceRadius.control,
+                                style: .continuous
+                            )
+                            .fill(
+                                hoveredID == asset.id
+                                    ? EditorChoiceStyle.hover
+                                    : .clear
+                            )
+                        }
+                    }
+                    .contentShape(RoundedRectangle(
+                        cornerRadius: EditorInterfaceRadius.control,
+                        style: .continuous
+                    ))
+                }
+                .buttonStyle(.editorThumbnail)
+                .appButtonKeyboardFocus(in: RoundedRectangle(
+                    cornerRadius: EditorInterfaceRadius.control,
+                    style: .continuous
+                ))
+                .onHover { isHovering in
+                    hoveredID = isHovering
+                        ? asset.id
+                        : (hoveredID == asset.id ? nil : hoveredID)
+                }
+                .help(appLocalized(asset.displayName))
+                .accessibilityLabel(String(
+                    format: appLocalized("%@：%@"),
+                    appLocalized("光标样式"),
+                    appLocalized(asset.displayName)
+                ))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
 }
 
 /// 点击动画风格选择器：涟漪扩散、柔和光晕、弹性双环、聚焦微闪、无。
