@@ -917,8 +917,8 @@ final class AgentChatModel: ObservableObject {
         let mcp = AgentIntegrations.mcpLauncher.path
         let skill = AgentIntegrations.bundledSkill?.path ?? ""
         return """
-        请帮我安装 DogSC 的编辑能力，之后你就可以直接编辑我在 DogSC 里打开的项目：
-        1. 添加一个名为 "dogsc" 的 MCP 服务器（stdio，用户级），启动命令：\(String(reflecting: mcp))，不需要参数。工具调用超时请设为 15 分钟（渲染动效、转写会比较久）。使用时 DogSC 需要保持打开。
+        请帮我安装 ARay Studio 的编辑能力，之后你就可以直接编辑我在 ARay Studio 里打开的项目：
+        1. 添加一个名为 "dogsc" 的 MCP 服务器（stdio，用户级），启动命令：\(String(reflecting: mcp))，不需要参数。工具调用超时请设为 15 分钟（渲染动效、转写会比较久）。使用时 ARay Studio 需要保持打开。
         2. 把这个 Skill 复制到你的技能目录，技能名 dogsc-editor（目录里放 SKILL.md）：\(String(reflecting: skill))
            常见位置：Claude Code ~/.claude/skills/dogsc-editor/；Codex ~/.codex/skills/dogsc-editor/；Antigravity CLI ~/.gemini/antigravity-cli/skills/dogsc-editor/；其他支持 Agent Skills 的工具 ~/.agents/skills/dogsc-editor/。不支持技能的工具可跳过，MCP 服务器连接时会自带使用说明。
         3. 装好后调用 dogsc 的 project_summary 工具，确认已连接并告诉我项目名称。
@@ -949,7 +949,7 @@ final class AgentChatModel: ObservableObject {
                 // Earlier edits, so a follow-up (or a turn after an
                 // interruption) knows what is already in the project.
                 let titles = (message.steps ?? []).map(\.title).joined(separator: "; ")
-                return titles.isEmpty ? nil : Message(role: .assistant, text: "[Done in DogSC: \(titles)]")
+                return titles.isEmpty ? nil : Message(role: .assistant, text: "[Done in ARay Studio: \(titles)]")
             case .activity where message.text.hasPrefix(appLocalized("已切换到")):
                 return Message(role: .assistant, text: "[The conversation moved to another AI here; continue it.]")
             default: return nil
@@ -1251,7 +1251,7 @@ final class AgentChatModel: ObservableObject {
 
     private static func briefing(history: [Message]) -> String {
         var text = """
-        You are the editing assistant inside DogSC, a macOS screen-recording editor. Use the DogSC tools \
+        You are the editing assistant inside ARay Studio, a macOS screen-recording editor. Use the ARay Studio tools \
         within the scope of the user's request. Reply briefly in the user's language and report what you inspected or changed.
 
         \(skillText)
@@ -1546,7 +1546,7 @@ final class AgentChatModel: ObservableObject {
             // instruction files must survive both a turn and a provider switch.
             let legacy = workspace.appendingPathComponent("GEMINI.md")
             if let text = try? String(contentsOf: legacy, encoding: .utf8),
-               text.hasPrefix("You are the editing assistant inside DogSC, a macOS screen-recording editor.") {
+               text.hasPrefix("You are the editing assistant inside ARay Studio, a macOS screen-recording editor.") {
                 try fm.removeItem(at: legacy)
             }
         } catch {
@@ -1569,7 +1569,7 @@ final class AgentChatModel: ObservableObject {
                 switch message.role {
                 case .user, .assistant: return message
                 case .steps:
-                    return Message(role: .assistant, text: "[Done in DogSC: \((message.steps ?? []).map(\.title).joined(separator: "; "))]")
+                    return Message(role: .assistant, text: "[Done in ARay Studio: \((message.steps ?? []).map(\.title).joined(separator: "; "))]")
                 default: return nil
                 }
             }
@@ -1577,7 +1577,7 @@ final class AgentChatModel: ObservableObject {
         let needsBriefing = checkpoint == nil || checkpoint?.briefingDigest != digest
         var prompt = needsBriefing ? Self.systemBriefing(history: context, workspace: workspace) + "\n\n" : ""
         if !needsBriefing, !context.isEmpty {
-            prompt += "Context added in DogSC since your previous turn (already happened):\n"
+            prompt += "Context added in ARay Studio since your previous turn (already happened):\n"
                 + context.map { ($0.role == .user ? "User: " : "Assistant: ") + $0.text }.joined(separator: "\n") + "\n\n"
         }
         prompt += "Current user request:\n" + request + Self.attachmentNote(attachments.filter { $0.kind == .text }) + images
@@ -1926,7 +1926,7 @@ final class AgentChatModel: ObservableObject {
             fn("highlight_add", "Highlight a box on the recording: 'spotlight' dims everything else to draw the eye, 'blur' hides the box (passwords, private data). Box is 0-1 of the recording, top-left origin.", ["start": ["type": "number"], "end": ["type": "number"], "x": ["type": "number"], "y": ["type": "number"], "width": ["type": "number"], "height": ["type": "number"], "style": ["type": "string", "enum": ["spotlight", "blur"]], "dim": ["type": "number"]], ["start", "end", "x", "y", "width", "height"]),
             fn("settings_get", "The whole-video settings as JSON: canvas (background, padding, corners, device frame), camera bubble, audio levels, cursor, motion defaults, export settings.", [:], [] as [String]),
             fn("settings_set", "Change whole-video settings with a JSON patch in the same shape as settings_get (merged, one undoable step). Invalid values are refused with the reason — read settings_get first.", ["patch": ["type": "object"]], ["patch"]),
-            fn("app_help", "How DogSC itself is used: where each setting lives, shortcuts and step-by-step paths. Use it to answer the user's 'how do I…' questions accurately.", ["topic": ["type": "string"]], [] as [String]),
+            fn("app_help", "How ARay Studio itself is used: where each setting lives, shortcuts and step-by-step paths. Use it to answer the user's 'how do I…' questions accurately.", ["topic": ["type": "string"]], [] as [String]),
             fn("timeline_insert_black", "Insert a black clip into the main track at start (default 2 s).", ["start": number, "duration": number], ["start"]),
             fn("template_read", "Browse local style packs. Folders return immediate entries and all nested HTML paths in templates. Folder and template results include applicable README paths and introductions in styleGuides. Pass a returned relative path to read a README, or inspect fields, editable imageSlots, camera placement and soundCues. includeSource returns authored HTML.",
                ["path": string, "includeSource": ["type": "boolean"]], [] as [String]),

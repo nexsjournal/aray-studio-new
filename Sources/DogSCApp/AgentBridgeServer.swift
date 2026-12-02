@@ -616,7 +616,7 @@ final class AgentBridgeServer {
     // MARK: Editing tools (EDT-074)
 
     private func editingStore() throws -> EditorStore {
-        guard let store else { throw BridgeError(message: "No DogSC editor is open.") }
+        guard let store else { throw BridgeError(message: "No ARay Studio editor is open.") }
         return store
     }
 
@@ -1275,7 +1275,7 @@ final class AgentBridgeServer {
     }
 
     private func execute(_ method: String, _ p: [String: Any]) async throws -> Any {
-        guard let store else { throw BridgeError(message: "No DogSC editor is open.") }
+        guard let store else { throw BridgeError(message: "No ARay Studio editor is open.") }
         let duration = outputDuration()
         func num(_ key: String) -> Double? { (p[key] as? NSNumber)?.doubleValue }
         switch method {

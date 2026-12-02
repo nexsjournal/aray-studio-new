@@ -43,7 +43,7 @@ struct RemoteSoundDownloader: Sendable {
 
     private func request(_ url: URL, timeout: TimeInterval = 30) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: timeout)
-        request.setValue("DogSC/1.0 (CC0 sound download)", forHTTPHeaderField: "User-Agent")
+        request.setValue("ARay Studio/1.0 (CC0 sound download)", forHTTPHeaderField: "User-Agent")
         return request
     }
 

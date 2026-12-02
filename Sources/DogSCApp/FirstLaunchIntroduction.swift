@@ -210,7 +210,7 @@ final class FirstLaunchIntroduction {
         pulse.opacity = 0
         root.addSublayer(pulse)
 
-        let word = Self.wordmark("DogSC", size: wordSize, backing: backing)
+        let word = Self.wordmark(AppIdentity.displayName, size: wordSize, backing: backing)
         word.container.position = CGPoint(x: centre.x, y: centre.y - 62 * scale)
         root.addSublayer(word.container)
 

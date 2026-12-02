@@ -97,7 +97,6 @@ struct ExportSheet: View {
     @State private var outputNameError: String?
     @FocusState private var outputNameFocused: Bool
     @State private var selectedOutputKind: ExportOutputKind = .video
-    @State private var showsSupportSheet = false
     @State private var didPrepareOutput = false
     /// A job finished while the sheet was closed; keep its result on reopen.
     @State private var showsBackgroundResult = false
@@ -210,7 +209,6 @@ struct ExportSheet: View {
         .onChange(of: isEditingOutputName) { _, editing in
             if !editing { refreshAutomaticOutputNameIfNeeded() }
         }
-        .sheet(isPresented: $showsSupportSheet) { AppSupportSheet() }
     }
 
     // MARK: - Header and footer
@@ -873,16 +871,6 @@ struct ExportSheet: View {
                     .buttonStyle(.appSheet)
                     .accessibilityLabel(appLocalized("在 Finder 中显示导出文件"))
                 }
-                Button { showsSupportSheet = true } label: {
-                    HStack(spacing: 6) {
-                        AppLineIcon(kind: .cup, size: 13)
-                        Text("喜欢 DogSC？请作者喝杯咖啡")
-                    }
-                    .font(.appUI(size: 12.5))
-                }
-                .buttonStyle(ExportCoffeeLinkStyle())
-                .accessibilityIdentifier("export.completed.support")
-                .accessibilityHint(appLocalized("打开赞赏码"))
             }
             .frame(maxHeight: .infinity, alignment: .center)
         }

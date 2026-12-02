@@ -155,7 +155,7 @@ enum AppFilePanel {
                     timing?.mark("build.replaced")
                     if !AppDialogPresenter.isPresenting {
                         AppDialogPresenter.present(AppDialog(
-                            title: "请重新打开 DogSC",
+                            title: "请重新打开 ARay Studio",
                             message: "应用已更新，请先保存项目并重新打开，再选择文件或文件夹。",
                             actions: [.init(id: "ok", title: "知道了", role: .primary)]
                         ))
@@ -198,7 +198,7 @@ enum AppFilePanel {
                     if response == .abort {
                         AppDialogPresenter.present(AppDialog(
                             title: "无法打开文件选择器",
-                            message: "系统文件选择器连接失败，请保存项目并重新打开 DogSC 后再试。",
+                            message: "系统文件选择器连接失败，请保存项目并重新打开 ARay Studio 后再试。",
                             actions: [.init(id: "ok", title: "知道了", role: .primary)]
                         ))
                     }

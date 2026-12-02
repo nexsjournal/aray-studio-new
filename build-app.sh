@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 project_root="$PWD"
-app_output="$project_root/.build/local/DogSC Dev.app"
+app_output="$project_root/.build/local/ARay Studio.app"
 signing_identity="${ARAY_SIGNING_IDENTITY:-${IRIS_SIGNING_IDENTITY:-${DOGSC_SIGNING_IDENTITY:-}}}"
 
 if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]]; then
@@ -12,7 +12,7 @@ if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]
 fi
 
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
-  echo "DogSC currently requires an Apple Silicon Mac." >&2
+  echo "ARay Studio currently requires an Apple Silicon Mac." >&2
   exit 1
 fi
 if [[ ! "$signing_identity" =~ ^[[:xdigit:]]{40}$ ]]; then
@@ -25,7 +25,7 @@ if ! security find-identity -v -p codesigning | grep -F "$signing_identity" >/de
   exit 1
 fi
 if [[ -e "$app_output" ]] && pgrep -x DogSC >/dev/null; then
-  echo "Save your work and quit DogSC before replacing an existing development app." >&2
+  echo "Save your work and quit ARay Studio before replacing an existing development app." >&2
   exit 1
 fi
 
@@ -37,13 +37,13 @@ sparkle_source="$project_root/.build/artifacts/sparkle/Sparkle/Sparkle.xcframewo
 
 staging_dir="$(mktemp -d "${TMPDIR:-/tmp/}dogsc-build.XXXXXX")"
 trap 'rm -rf "$staging_dir"' EXIT
-app="$staging_dir/DogSC Dev.app"
+app="$staging_dir/ARay Studio.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
 cp "$binary_dir/DogSC" "$app/Contents/MacOS/DogSC"
 cp "$binary_dir/dogsc-mcp" "$app/Contents/MacOS/dogsc-mcp"
 cp Resources/Info.plist "$app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleName DogSC Dev' "$app/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName DogSC Dev' "$app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleName ARay Studio' "$app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName ARay Studio' "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier cn.laogou.dogsc.dev' "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/"
 cp Resources/Assets.car "$app/Contents/Resources/"
@@ -91,7 +91,7 @@ otool -l "$app/Contents/MacOS/DogSC" | grep -F '@executable_path/../Frameworks' 
 
 # Check again after the build; never remove a bundle used by a running app.
 if [[ -e "$app_output" ]] && pgrep -x DogSC >/dev/null; then
-  echo "DogSC is running. Quit it and run this command again to install the new build." >&2
+  echo "ARay Studio is running. Quit it and run this command again to install the new build." >&2
   exit 1
 fi
 mkdir -p "$(dirname "$app_output")"

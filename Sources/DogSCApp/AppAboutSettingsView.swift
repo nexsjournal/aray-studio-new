@@ -5,7 +5,6 @@ import SwiftUI
 struct AppAboutSettingsView: View {
     @ObservedObject private var updateController = AppUpdateController.shared
     @ObservedObject private var guideAccess = FirstLaunchGuideAccess.shared
-    @State private var showsSupportSheet = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -58,23 +57,12 @@ struct AppAboutSettingsView: View {
                         .disabled(!guideAccess.isAvailable)
                         .accessibilityIdentifier("settings.first-launch-guide")
                 }
-                SettingsRow("请作者喝杯咖啡", last: true) {
-                    Button { showsSupportSheet = true } label: {
-                        HStack(spacing: 6) {
-                            AppLineIcon(kind: .cup, size: 13)
-                            Text(appLocalized("赞赏…"))
-                        }
-                    }
-                    .buttonStyle(.appSheetGhost)
-                    .accessibilityIdentifier("settings.about.support")
-                }
             }
         }
-        .sheet(isPresented: $showsSupportSheet) { AppSupportSheet() }
     }
 }
 
 private enum AppProjectLinks {
-    static let source = URL(string: "https://github.com/laogou717/dogsc")!
-    static let feedback = URL(string: "https://github.com/laogou717/dogsc/issues")!
+    static let source = URL(string: "https://github.com/nexsjournal/aray-studio-new")!
+    static let feedback = URL(string: "https://github.com/nexsjournal/aray-studio-new/issues")!
 }

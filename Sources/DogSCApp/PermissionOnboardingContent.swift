@@ -32,7 +32,7 @@ struct RequiredRecordingPermissionView: View {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable().interpolation(.high)
                     .frame(width: PermissionOnboardingStyle.brandSize, height: PermissionOnboardingStyle.brandSize)
-                Text("DogSC").font(.appUI(size: 15, weight: .semibold))
+                Text(AppIdentity.displayName).font(.appUI(size: 15, weight: .semibold))
                     .foregroundStyle(PermissionOnboardingStyle.ink)
             }
             .opacity(presentation.isIntroAnimating ? 0 : 1)
@@ -256,7 +256,8 @@ struct PermissionDragAssistantView: View {
                 .background(EditorTheme.chrome(hovered ? 0.1 : 0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .onHover { hovered = $0 }
             VStack(alignment: .leading, spacing: 7) {
-                Text("找不到 DogSC？").font(.appUI(size: 15, weight: .semibold))
+                Text(String(format: appLocalized("找不到 %@？"), AppIdentity.displayName))
+                    .font(.appUI(size: 15, weight: .semibold))
                     .foregroundStyle(PermissionOnboardingStyle.ink)
                 Text(String(format: appLocalized("把图标拖入“%@”列表，再打开开关。"), permission.settingsListName))
                     .font(.appUI(size: 13)).foregroundStyle(PermissionOnboardingStyle.muted)
