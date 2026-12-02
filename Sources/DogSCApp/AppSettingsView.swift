@@ -125,9 +125,17 @@ struct AppSettingsView: View {
             .scrollIndicators(.automatic)
             .background(EditorTheme.panelSurface)
         }
-        .frame(width: AppSettingsWindowController.contentWidth, height: contentHeight)
-        .background(EditorTheme.panelSurface)
         .ignoresSafeArea(.container, edges: .top)
+        .frame(width: AppSettingsWindowController.contentWidth)
+        .frame(maxHeight: .infinity)
+        .background {
+            HStack(spacing: 0) {
+                EditorTheme.backgroundDeep
+                    .frame(width: 200)
+                EditorTheme.panelSurface
+            }
+            .ignoresSafeArea()
+        }
         .appControlFocusAppearance()
         .onAppear { onPreferredHeightChange(AppSettingsWindowController.contentHeight) }
         .onChange(of: appearancePreference) { _, _ in

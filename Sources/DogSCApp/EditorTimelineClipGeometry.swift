@@ -3,7 +3,7 @@ import CoreGraphics
 /// The picture and compact waveform share one clip and one edit boundary.
 enum EditorTimelineClipGeometry {
     static let contentInset: CGFloat = 0
-    static let waveformBandFraction: CGFloat = 0.26
+    static let waveformBandFraction: CGFloat = 0.34
 
     /// Local coordinates of the part of a clip that can receive pointer input.
     /// A long clip can be tens of thousands of points wide when zoomed in;

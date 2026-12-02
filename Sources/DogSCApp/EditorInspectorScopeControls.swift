@@ -74,7 +74,7 @@ extension EditorInspectorView {
                                 try editorStore.replaceTimeline(with: timeline, actionName: "恢复片段声音继承")
                             }
                         }
-                        .buttonStyle(.editorGhost)
+                        .buttonStyle(.editorTextLink)
                     }
                 }
                 if playbackTime < context.segment.outputStart || playbackTime >= context.segment.outputEnd {
@@ -124,7 +124,7 @@ extension EditorInspectorView {
                                 forSegmentID: segmentID, actionName: "恢复片段外观继承")
                         }
                     }
-                    .buttonStyle(.editorGhost)
+                    .buttonStyle(.editorTextLink)
                 }
                 if !isInserted { sceneStyleSpreadControls(segmentID) }
                 segmentCropScope(segmentID)

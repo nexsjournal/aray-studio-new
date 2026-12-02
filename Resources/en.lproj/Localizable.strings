@@ -3165,6 +3165,10 @@
 
 /* Antigravity CLI */
 "CLI 默认" = "CLI default";
+"尚未配置接口" = "No endpoint configured";
+"第三方服务商" = "Third-party provider";
+"第三方服务商名称" = "Provider name";
+"第三方服务商使用 OpenAI 兼容接口。Key 只保存在本机钥匙串里。" = "Third-party providers use an OpenAI-compatible endpoint. The key is stored only in the local Keychain.";
 "没有找到 Antigravity CLI，请先安装 agy。" = "Antigravity CLI was not found. Install agy first.";
 
 "在其他工具中使用（如 Claude Code 或 Codex 等）" = "Use in other tools (such as Claude Code or Codex)";
@@ -3369,3 +3373,34 @@
 "右下圆角矩形 · 约 1/5" = "Bottom-right rounded card · about 1/5";
 "并列半屏" = "Side by Side Half";
 "并列三分之一" = "Side by Side Third";
+"生图与生视频" = "Image & Video Models";
+"生图模型" = "Image model";
+"生视频模型" = "Video model";
+"配置…" = "Configure…";
+"每个厂商独立保存地址、模型和 Key" = "Each vendor keeps its own URL, model and key";
+"添加自定义厂商…" = "Add custom vendor…";
+"新厂商" = "New vendor";
+"厂商名称" = "Vendor name";
+"添加" = "Add";
+"当前厂商" = "Current vendor";
+"只删除这个自定义厂商，不影响内置项" = "Removes only this custom vendor";
+"删除厂商" = "Delete vendor";
+"自定义厂商" = "Custom vendor";
+"选择后自动填地址，模型可手改" = "Select to fill the URL; model can be edited";
+"填接口的模型 ID" = "Enter the endpoint's model ID";
+"单独保存一个生成接口。当前先保存配置，生成入口尚未接入。" = "Saves a separate generation endpoint. Configuration only; generation is not wired up yet.";
+"在其他 AI 里编辑 ARay Studio" = "Edit ARay Studio from other AI apps";
+"已添加 ARay Studio 工具，使用说明随工具一起提供" = "ARay Studio tools added, with usage instructions";
+"已添加 ARay Studio 工具和技能" = "ARay Studio tools and skill added";
+"在它自己的用户配置里添加名为 dogsc 的 MCP 服务器，并安装 dogsc-editor 技能；使用时 ARay Studio 需要保持打开。" = "Adds the dogsc MCP server and dogsc-editor skill to its own configuration. ARay Studio must stay open while in use.";
+"媒体生成" = "Media generation";
+"使用中" = "In use";
+"模型未选" = "No model";
+"已配置" = "Configured";
+"未连接" = "Not connected";
+"需更新" = "Update needed";
+"处理中" = "Working";
+"连接失败" = "Connection failed";
+"未检测到命令行工具" = "Command-line tool not found";
+"在其他 AI 工具中使用 ARay Studio" = "Use ARay Studio from other AI tools";
+"CLI 默认" = "CLI default";

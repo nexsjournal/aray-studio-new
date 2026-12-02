@@ -135,6 +135,12 @@ ARAY_SIGNING_IDENTITY="<SHA-1 指纹>" bash build-app.sh
 
 </details>
 
+## 设计规范
+
+- [设计规范](docs/design-system.md)：颜色、字体、间距、图标、组件、模块与交互规则。
+- [Design Tokens 页面](docs/design-tokens.html)：可直接在浏览器打开的可视化参考，支持明暗主题切换。
+- [Design Tokens JSON](docs/design-tokens.json)：机器可读的 token 源；修改 UI 时先查这里，新增 token 需同步三份文件。
+
 ## 许可与沿革
 
 源代码采用 [MIT License](LICENSE)。随附字体遵循其自身许可，见 [字体说明](Resources/Fonts/README.md)。

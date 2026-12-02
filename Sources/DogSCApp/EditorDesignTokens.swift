@@ -195,6 +195,10 @@ enum EditorInterfaceSpacing {
     static let controlGap: CGFloat = 8
     /// Content inset inside a settings-style tile.
     static let tileInset: CGFloat = 12
+    /// How far an inline label's hover surface reaches past its text. Labels
+    /// counter-offset by the same amount so they stay aligned with the copy
+    /// above them.
+    static let inlineHoverReach: CGFloat = 6
 }
 
 /// Radii describe nesting roles rather than individual screens. Small controls

@@ -34,6 +34,7 @@ final class ImmediateCameraPreviewFrameSink: @unchecked Sendable {
     private var renderer: AVSampleBufferVideoRenderer?
     private var pendingFrame: PendingFrame?
     private var drainIsScheduled = false
+    private var flushInProgress = false
 
     var isAttached: Bool {
         lock.lock()
@@ -48,6 +49,7 @@ final class ImmediateCameraPreviewFrameSink: @unchecked Sendable {
             // Do not let a hidden/released preview keep the newest camera
             // IOSurface alive until a queued render block happens to run.
             pendingFrame = nil
+            flushInProgress = false
         }
         lock.unlock()
     }
@@ -95,9 +97,13 @@ final class ImmediateCameraPreviewFrameSink: @unchecked Sendable {
         _ sampleBuffer: CMSampleBuffer,
         using renderer: AVSampleBufferVideoRenderer
     ) {
-        if renderer.status == .failed {
-            renderer.flush(removingDisplayedImage: false, completionHandler: nil)
-            return
+        // A failed renderer, or one waiting for a flush after a format or PTS
+        // discontinuity (common while rotating a phone camera), rejects every
+        // sample until the flush completes. Keep exactly one flush in flight
+        // and still hand it the newest frame: restarting the flush on every
+        // sample prevented it from ever completing and froze the preview.
+        if renderer.status == .failed || renderer.requiresFlushToResumeDecoding {
+            requestFlushIfNeeded(renderer)
         }
         // This is a real-time source, not an offline producer that can pause
         // until the renderer drains. Apple's AVQueuedSampleBufferRendering
@@ -115,6 +121,22 @@ final class ImmediateCameraPreviewFrameSink: @unchecked Sendable {
             return
         }
         renderer.enqueue(displaySample)
+    }
+
+    private func requestFlushIfNeeded(_ renderer: AVSampleBufferVideoRenderer) {
+        lock.lock()
+        guard !flushInProgress else {
+            lock.unlock()
+            return
+        }
+        flushInProgress = true
+        lock.unlock()
+        renderer.flush(removingDisplayedImage: false) { [weak self] in
+            guard let self else { return }
+            self.lock.lock()
+            self.flushInProgress = false
+            self.lock.unlock()
+        }
     }
 
     static func displaySampleBuffer(

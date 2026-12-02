@@ -587,7 +587,7 @@ private struct EditorToggleButtonStyle: ButtonStyle {
 
         private var toggleIndicator: some View {
             // EDT-079: 30 × 18, ink when on, a 14 knob.
-            let activeFill = recordingColors ? RecordingDesign.ink : EditorTheme.primaryText
+            let activeFill = EditorTheme.accent
             let knobFill = Color.white
             return ZStack(alignment: isOn ? .trailing : .leading) {
                 Capsule(style: .continuous)
@@ -951,7 +951,8 @@ struct EditorGhostButtonStyle: ButtonStyle {
                 .foregroundStyle(
                     isEnabled ? EditorTheme.primaryText.opacity(isHovered ? 1.0 : 0.82) : EditorTheme.tertiaryText
                 )
-                .padding(.horizontal, 10)
+                .padding(.leading, EditorInterfaceSpacing.inlineHoverReach)
+                .padding(.trailing, 10)
                 .frame(minHeight: EditorInterfaceHeight.compact)
                 .background(
                     RoundedRectangle(cornerRadius: EditorInterfaceRadius.control, style: .continuous)
@@ -962,12 +963,53 @@ struct EditorGhostButtonStyle: ButtonStyle {
                             )
                         )
                 )
+                .padding(.leading, -EditorInterfaceSpacing.inlineHoverReach)
                 .contentShape(RoundedRectangle(cornerRadius: EditorInterfaceRadius.control, style: .continuous))
                 .appKeyboardFocus(in: RoundedRectangle(cornerRadius: EditorInterfaceRadius.control, style: .continuous))
                 .opacity(isEnabled ? 1 : 0.44)
                 .onHover { isHovered = $0 }
                 .animation(SpringMotion.hover, value: isHovered)
 
+        }
+    }
+}
+
+/// Inline text actions line up with the copy above them. The hover surface
+/// reaches a little past both ends of the label, while a counter offset keeps
+/// the text itself on its leading edge.
+struct EditorTextLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> Body {
+        Body(configuration: configuration)
+    }
+
+    struct Body: View {
+        @Environment(\.isEnabled) private var isEnabled
+        @State private var isHovered = false
+        let configuration: Configuration
+
+        var body: some View {
+            configuration.label
+                .font(.appUI(size: 12, weight: .medium))
+                .foregroundStyle(
+                    isEnabled
+                        ? EditorTheme.primaryText.opacity(isHovered ? 1 : 0.82)
+                        : EditorTheme.tertiaryText
+                )
+                .padding(.leading, EditorInterfaceSpacing.inlineHoverReach)
+                .padding(.trailing, 8)
+                .frame(minHeight: 24, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(EditorTheme.chrome(
+                            configuration.isPressed ? 0.10 : isHovered && isEnabled ? 0.055 : 0
+                        ))
+                )
+                .padding(.leading, -EditorInterfaceSpacing.inlineHoverReach)
+                .contentShape(Rectangle())
+                .appKeyboardFocus(in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .opacity(isEnabled ? 1 : 0.44)
+                .onHover { isHovered = $0 }
+                .animation(SpringMotion.hover, value: isHovered)
         }
     }
 }
@@ -1235,6 +1277,10 @@ extension ButtonStyle where Self == EditorPrimaryButtonStyle {
 
 extension ButtonStyle where Self == EditorGhostButtonStyle {
     static var editorGhost: EditorGhostButtonStyle { EditorGhostButtonStyle() }
+}
+
+extension ButtonStyle where Self == EditorTextLinkButtonStyle {
+    static var editorTextLink: EditorTextLinkButtonStyle { EditorTextLinkButtonStyle() }
 }
 
 extension ButtonStyle where Self == EditorToolbarPressButtonStyle {

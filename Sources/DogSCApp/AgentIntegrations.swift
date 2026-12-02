@@ -21,7 +21,7 @@ final class AgentIntegrations: ObservableObject {
             switch self {
             case .claude: "Claude Code"
             case .codex: "Codex"
-            case .gemini: "Antigravity CLI"
+            case .gemini: "Antigravity"
             case .kimi: "Kimi Code"
             case .opencode: "OpenCode"
             case .deepseek: "DeepSeek Harness"
@@ -48,7 +48,7 @@ final class AgentIntegrations: ObservableObject {
             case .codex: return home.appendingPathComponent(".codex/skills/dogsc-editor", isDirectory: true)
             // DeepSeek Harness scans ~/.agents/skills (shared with other agents).
             case .deepseek: return home.appendingPathComponent(".agents/skills/dogsc-editor", isDirectory: true)
-            case .gemini: return home.appendingPathComponent(".gemini/antigravity-cli/skills/dogsc-editor", isDirectory: true)
+            case .gemini: return home.appendingPathComponent(".gemini/skills/dogsc-editor", isDirectory: true)
             case .kimi, .opencode: return nil
             }
         }
@@ -60,6 +60,9 @@ final class AgentIntegrations: ObservableObject {
             switch self {
             case .deepseek: return FileManager.default.fileExists(atPath: home.appendingPathComponent(".dsh").path)
             case .kimi: return FileManager.default.fileExists(atPath: home.appendingPathComponent(".kimi-code").path)
+            case .gemini:
+                return FileManager.default.fileExists(atPath: "/Applications/Antigravity.app")
+                    || FileManager.default.fileExists(atPath: home.appendingPathComponent(".gemini/antigravity").path)
             default: return false
             }
         }

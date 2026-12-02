@@ -22,9 +22,9 @@ final class AgentChatModel: ObservableObject {
             switch self {
             case .codex: "Codex"
             case .claude: "Claude Code"
-            case .gemini: "Antigravity CLI"
+            case .gemini: "Antigravity"
             case .kimi: "Kimi Code"
-            case .api: appLocalized("API Key")
+            case .api: appLocalized("第三方服务商")
             }
         }
         /// For the narrow AI switcher.
@@ -34,7 +34,7 @@ final class AgentChatModel: ObservableObject {
             case .claude: "Claude"
             case .gemini: "Antigravity"
             case .kimi: "Kimi"
-            case .api: "API"
+            case .api: "服务商"
             }
         }
         var executable: String? {
@@ -276,6 +276,10 @@ final class AgentChatModel: ObservableObject {
     @Published private(set) var threads: [ThreadSummary] = []
     @Published var apiBaseURL: String
     @Published var apiModel: String
+    @Published private(set) var apiProviders: [APIProviderProfile] = []
+    @Published private(set) var apiProviderID = ""
+    @Published private(set) var imageModelConfig = APIMediaModelConfig()
+    @Published private(set) var videoModelConfig = APIMediaModelConfig()
     @Published private(set) var codexAccount: CodexAccount = .unknown
     /// Empty uses Codex's default model for the signed-in account. DogSC runs
     /// Codex with its own settings, so a broken global config cannot break it.
@@ -562,18 +566,57 @@ final class AgentChatModel: ObservableObject {
     private init() {
         let defaults = UserDefaults.standard
         provider = defaults.string(forKey: "agent.provider").flatMap(Provider.init(rawValue:))
-        apiBaseURL = defaults.string(forKey: "agent.api.baseURL") ?? "https://api.openai.com/v1"
-        apiModel = defaults.string(forKey: "agent.api.model") ?? "gpt-4.1"
+        let legacyURL = defaults.string(forKey: "agent.api.baseURL") ?? "https://api.openai.com/v1"
+        let legacyModel = defaults.string(forKey: "agent.api.model") ?? "gpt-4.1"
+        var profiles = defaults.data(forKey: "agent.api.providers")
+            .flatMap { try? JSONDecoder().decode([APIProviderProfile].self, from: $0) }
+            ?? APIProviderCatalog.builtIns
+        if profiles.isEmpty { profiles = APIProviderCatalog.builtIns }
+        var selectedID = defaults.string(forKey: "agent.api.providerID") ?? ""
+        if !profiles.contains(where: { $0.id == selectedID }) {
+            if let match = APIProviderCatalog.matchingURL(legacyURL) {
+                selectedID = match.id
+            } else {
+                let custom = APIProviderProfile(
+                    id: UUID().uuidString,
+                    name: appLocalized("第三方服务商"),
+                    baseURL: legacyURL,
+                    model: legacyModel
+                )
+                profiles.append(custom)
+                selectedID = custom.id
+            }
+        }
+        if let index = profiles.firstIndex(where: { $0.id == selectedID }),
+           profiles[index].model.isEmpty {
+            profiles[index].model = legacyModel
+        }
+        for index in profiles.indices
+        where !profiles[index].isBuiltIn && profiles[index].name == appLocalized("自定义") {
+            profiles[index].name = appLocalized("第三方服务商")
+        }
+        let selected = profiles.first { $0.id == selectedID } ?? profiles[0]
+        apiProviders = profiles
+        apiProviderID = selectedID
+        apiBaseURL = selected.baseURL
+        apiModel = selected.model.isEmpty ? legacyModel : selected.model
+        imageModelConfig = Self.loadMediaConfig(.image)
+        videoModelConfig = Self.loadMediaConfig(.video)
         codexModel = defaults.string(forKey: "agent.codex.model") ?? ""
         codexEffort = defaults.string(forKey: "agent.codex.effort") ?? ""
         claudeModel = defaults.string(forKey: "agent.claude.model") ?? "sonnet"
         claudeEffort = defaults.string(forKey: "agent.claude.effort") ?? ""
         otherModel = defaults.dictionary(forKey: "agent.cli.model") as? [String: String] ?? [:]
         otherEffort = defaults.dictionary(forKey: "agent.cli.effort") as? [String: String] ?? [:]
-        if provider == .api, Keychain.read() == nil { provider = nil }
+        let selectedAccount = "api-key.\(selectedID)"
+        if Keychain.read(account: selectedAccount) == nil, let legacyKey = Keychain.read() {
+            Keychain.write(legacyKey, account: selectedAccount)
+        }
+        if provider == .api, Keychain.read(account: selectedAccount) == nil { provider = nil }
         if let executable = provider?.executable, !AgentCLI.isInstalled(executable) { provider = nil }
         AgentCLI.prewarm(Provider.allCases.compactMap(\.executable))
         if provider == .codex { loadCodexModels() }
+        persistAPIProviders()
     }
 
     // MARK: Connection
@@ -582,7 +625,135 @@ final class AgentChatModel: ObservableObject {
         candidate.executable.map { AgentCLI.isInstalled($0) } ?? true
     }
 
-    var hasStoredKey: Bool { Keychain.read() != nil }
+    private static func loadMediaConfig(_ role: APIMediaRole) -> APIMediaModelConfig {
+        UserDefaults.standard.data(forKey: role.defaultsKey)
+            .flatMap { try? JSONDecoder().decode(APIMediaModelConfig.self, from: $0) }
+            ?? APIMediaModelConfig()
+    }
+
+    private var apiKeyAccount: String { "api-key.\(apiProviderID)" }
+
+    private func storedAPIKey() -> String? {
+        Keychain.read(account: apiKeyAccount)
+    }
+
+    var hasStoredKey: Bool { storedAPIKey() != nil }
+
+    func apiProvider(id: String) -> APIProviderProfile? {
+        apiProviders.first { $0.id == id }
+    }
+
+    func hasAPIKey(for providerID: String) -> Bool {
+        Keychain.read(account: "api-key.\(providerID)") != nil
+    }
+
+    var configuredAPIProviders: [APIProviderProfile] {
+        apiProviders.filter { hasAPIKey(for: $0.id) }
+    }
+
+    func selectAPIProvider(id: String) {
+        guard id != apiProviderID, let profile = apiProvider(id: id) else { return }
+        captureActiveAPIProvider()
+        apiProviderID = id
+        apiBaseURL = profile.baseURL
+        apiModel = profile.model
+        apiModels = []
+        apiModelsState = .unknown
+        persistAPIProviders()
+        if hasStoredKey { loadAPIModels() }
+    }
+
+    @discardableResult
+    func addCustomAPIProvider(name: String) -> APIProviderProfile {
+        captureActiveAPIProvider()
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let profile = APIProviderProfile(
+            id: UUID().uuidString,
+            name: trimmed.isEmpty ? appLocalized("第三方服务商") : trimmed,
+            baseURL: "https://api.openai.com/v1",
+            model: ""
+        )
+        apiProviders.append(profile)
+        apiProviderID = profile.id
+        apiBaseURL = profile.baseURL
+        apiModel = ""
+        apiModels = []
+        apiModelsState = .unknown
+        persistAPIProviders()
+        return profile
+    }
+
+    func renameAPIProvider(id: String, name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let index = apiProviders.firstIndex(where: { $0.id == id }) else { return }
+        var providers = apiProviders
+        providers[index].name = trimmed
+        apiProviders = providers
+        persistAPIProviders()
+    }
+
+    func removeAPIProvider(id: String) {
+        guard let index = apiProviders.firstIndex(where: { $0.id == id }),
+              !apiProviders[index].isBuiltIn else { return }
+        Keychain.delete(account: "api-key.\(id)")
+        apiProviders.remove(at: index)
+        if apiProviderID == id, let first = apiProviders.first {
+            apiProviderID = first.id
+            apiBaseURL = first.baseURL
+            apiModel = first.model
+            apiModels = []
+            apiModelsState = .unknown
+        }
+        persistAPIProviders()
+    }
+
+    private func captureActiveAPIProvider() {
+        guard let index = apiProviders.firstIndex(where: { $0.id == apiProviderID }) else { return }
+        apiProviders[index].baseURL = apiBaseURL
+        apiProviders[index].model = apiModel
+    }
+
+    private func persistAPIProviders() {
+        let defaults = UserDefaults.standard
+        if let data = try? JSONEncoder().encode(apiProviders) {
+            defaults.set(data, forKey: "agent.api.providers")
+        }
+        defaults.set(apiProviderID, forKey: "agent.api.providerID")
+        defaults.set(apiBaseURL, forKey: "agent.api.baseURL")
+        defaults.set(apiModel, forKey: "agent.api.model")
+    }
+
+    func hasMediaKey(_ role: APIMediaRole) -> Bool {
+        Keychain.read(account: role.keychainAccount) != nil
+    }
+
+    func mediaConfig(_ role: APIMediaRole) -> APIMediaModelConfig {
+        role == .image ? imageModelConfig : videoModelConfig
+    }
+
+    func saveMediaConfig(
+        _ role: APIMediaRole,
+        providerName: String,
+        baseURL: String,
+        model: String,
+        key: String
+    ) {
+        let config = APIMediaModelConfig(
+            providerName: providerName.trimmingCharacters(in: .whitespacesAndNewlines),
+            baseURL: baseURL.trimmingCharacters(in: .whitespacesAndNewlines),
+            model: model.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        if !key.isEmpty { Keychain.write(key, account: role.keychainAccount) }
+        if let data = try? JSONEncoder().encode(config) {
+            UserDefaults.standard.set(data, forKey: role.defaultsKey)
+        }
+        if role == .image { imageModelConfig = config } else { videoModelConfig = config }
+    }
+
+    func forgetMediaKey(_ role: APIMediaRole) {
+        Keychain.delete(account: role.keychainAccount)
+    }
 
     /// Asks the installed Codex whether it is signed in (`codex login status`).
     func refreshCodexAccount() {
@@ -627,7 +798,7 @@ final class AgentChatModel: ObservableObject {
 
     /// Reads the models an OpenAI-compatible endpoint offers (`GET /models`).
     func loadAPIModels(apiKey: String? = nil) {
-        guard let key = apiKey.flatMap({ $0.isEmpty ? nil : $0 }) ?? Keychain.read(),
+        guard let key = apiKey.flatMap({ $0.isEmpty ? nil : $0 }) ?? storedAPIKey(),
               let url = URL(string: apiBaseURL.trimmingCharacters(in: .whitespaces))?.appendingPathComponent("models") else {
             apiModels = []; apiModelsState = .unknown; return
         }
@@ -692,10 +863,12 @@ final class AgentChatModel: ObservableObject {
 
     func connect(_ candidate: Provider, apiKey: String? = nil) {
         if candidate == .api {
-            if let apiKey, !apiKey.isEmpty { Keychain.write(apiKey) }
-            guard Keychain.read() != nil else { return }
-            UserDefaults.standard.set(apiBaseURL, forKey: "agent.api.baseURL")
-            UserDefaults.standard.set(apiModel, forKey: "agent.api.model")
+            if let apiKey, !apiKey.isEmpty {
+                Keychain.write(apiKey, account: apiKeyAccount)
+            }
+            guard storedAPIKey() != nil else { return }
+            captureActiveAPIProvider()
+            persistAPIProviders()
         } else if !isAvailable(candidate) {
             return
         }
@@ -741,7 +914,7 @@ final class AgentChatModel: ObservableObject {
     }
 
     func forgetKey() {
-        Keychain.delete()
+        Keychain.delete(account: apiKeyAccount)
         if provider == .api { disconnect() }
     }
 
@@ -1975,7 +2148,7 @@ final class AgentChatModel: ObservableObject {
 
     private func runAPI(request: String, attachments: [Attachment], history: [Message]) {
         let runningTurn = turnID
-        guard let key = Keychain.read(), let url = URL(string: apiBaseURL.trimmingCharacters(in: .whitespaces))?
+        guard let key = storedAPIKey(), let url = URL(string: apiBaseURL.trimmingCharacters(in: .whitespaces))?
             .appendingPathComponent("chat/completions") else {
             finish(reply: nil, error: appLocalized("API 设置不完整。"))
             return
@@ -2117,30 +2290,30 @@ final class AgentChatModel: ObservableObject {
 
 /// The API key lives in the login keychain, never in preferences.
 enum Keychain {
-    private static var query: [String: Any] { [
+    private static func query(account: String) -> [String: Any] { [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "cn.laogou.dogsc.agent",
-        kSecAttrAccount as String: "api-key",
+        kSecAttrAccount as String: account,
     ] }
 
-    static func read() -> String? {
+    static func read(account: String = "api-key") -> String? {
         var item: CFTypeRef?
-        var lookup = query
+        var lookup = query(account: account)
         lookup[kSecReturnData as String] = true
         guard SecItemCopyMatching(lookup as CFDictionary, &item) == errSecSuccess,
               let data = item as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
-    static func write(_ value: String) {
-        delete()
-        var item = query
+    static func write(_ value: String, account: String = "api-key") {
+        delete(account: account)
+        var item = query(account: account)
         item[kSecValueData as String] = Data(value.utf8)
         SecItemAdd(item as CFDictionary, nil)
     }
 
-    static func delete() {
-        SecItemDelete(query as CFDictionary)
+    static func delete(account: String = "api-key") {
+        SecItemDelete(query(account: account) as CFDictionary)
     }
 }
 

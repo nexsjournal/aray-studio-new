@@ -234,10 +234,12 @@ struct SettingsChoice<Option: Hashable>: View {
 /// A pull-down showing the current value with a small chevron.
 struct SettingsMenu<Items: View>: View {
     let title: String
+    var titleColor: Color? = nil
     @ViewBuilder let items: () -> Items
 
-    init(_ title: String, @ViewBuilder items: @escaping () -> Items) {
+    init(_ title: String, titleColor: Color? = nil, @ViewBuilder items: @escaping () -> Items) {
         self.title = title
+        self.titleColor = titleColor
         self.items = items
     }
 
@@ -245,7 +247,7 @@ struct SettingsMenu<Items: View>: View {
         Menu {
             items()
         } label: {
-            SettingsMenuLabel(title: title)
+            SettingsMenuLabel(title: title, titleColor: titleColor)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -256,6 +258,7 @@ struct SettingsMenu<Items: View>: View {
 
 private struct SettingsMenuLabel: View {
     let title: String
+    var titleColor: Color? = nil
     @State private var hovered = false
 
     var body: some View {
@@ -265,11 +268,11 @@ private struct SettingsMenuLabel: View {
                 .truncationMode(.middle)
                 .frame(maxWidth: 200, alignment: .leading)
                 .fixedSize(horizontal: true, vertical: false)
+                .foregroundStyle(titleColor ?? EditorTheme.primaryText)
             AppLineIcon(kind: .chevronDown, size: 10)
                 .foregroundStyle(EditorTheme.secondaryText)
         }
         .font(.appUI(size: 13))
-        .foregroundStyle(EditorTheme.primaryText)
         .padding(.leading, 10)
         .padding(.trailing, 8)
         .frame(height: 30)

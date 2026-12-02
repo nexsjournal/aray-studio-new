@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "name": "ARay Studio",
+    "version": "1.0.0",
+    "updated": "2026-12-02",
+    "source": "dogsc/Sources/DogSCApp/EditorDesignTokens.swift",
+    "notes": "Values are the app's adaptive palette and control metrics. Dark is the primary working theme; light must keep the same semantics."
+  },
+  "color": {
+    "surface": {
+      "backgroundDeep": {
+        "light": "#F2F2F0",
+        "dark": "#1B1B1A",
+        "usage": "窗口底色、设置侧栏、时间线底部、画布舞台"
+      },
+      "panelSurface": {
+        "light": "#FAFAF9",
+        "dark": "#232322",
+        "usage": "检查器、设置页、弹出面板的主体表面"
+      },
+      "panelRaised": {
+        "light": "#FFFFFF",
+        "dark": "#2D2D2B",
+        "usage": "浮层、抬升卡片、弹窗"
+      },
+      "cardElevated": {
+        "light": "#FFFFFF",
+        "dark": "#2D2D2B",
+        "usage": "卡片与需要再抬升一层的面板"
+      },
+      "groupSurface": {
+        "light": "rgba(28,28,27,0.035)",
+        "dark": "rgba(236,236,233,0.035)",
+        "usage": "无自有表面的分组区域、空状态底层"
+      },
+      "cardFill": {
+        "light": "rgba(28,28,27,0.04)",
+        "dark": "rgba(236,236,233,0.04)",
+        "usage": "信息卡、说明卡、设置分组内卡片"
+      },
+      "controlWell": {
+        "light": "rgba(28,28,27,0.05)",
+        "dark": "rgba(236,236,233,0.055)",
+        "usage": "分段轨道、次级按钮的凹槽"
+      },
+      "segmentThumb": {
+        "light": "#FFFFFF",
+        "dark": "#3A3A38",
+        "usage": "分段选择当前项、抬升的刻度块"
+      },
+      "selectionWash": {
+        "light": "rgba(28,28,27,0.08)",
+        "dark": "rgba(236,236,233,0.10)",
+        "usage": "当前 Tab、工具栏激活态、选中行"
+      }
+    },
+    "text": {
+      "primaryText": {
+        "light": "#1C1C1B",
+        "dark": "#ECECE9",
+        "usage": "标题、正文、按钮主文字"
+      },
+      "secondaryText": {
+        "light": "#686864",
+        "dark": "#A3A29E",
+        "usage": "次级标签、未选中的 Tab、图标"
+      },
+      "tertiaryText": {
+        "light": "#999894",
+        "dark": "#757471",
+        "usage": "说明文字、分组标题、元信息"
+      },
+      "destructiveText": {
+        "light": "#B4402C",
+        "dark": "#E0705B",
+        "usage": "删除、错误、未授权"
+      },
+      "onAccentFill": {
+        "light": "#FFFFFF",
+        "dark": "#1B1B1A",
+        "usage": "强调色填充上的文字与图标"
+      },
+      "popoverSecondaryText": {
+        "light": "#686864",
+        "dark": "#A3A29E",
+        "usage": "菜单项说明、弹层次级文字"
+      }
+    },
+    "accent": {
+      "accent": {
+        "light": "#C4633F",
+        "dark": "#DA7A52",
+        "usage": "全应用唯一强调色：导出、播放头、焦点、当前选择"
+      },
+      "platinumAccent": {
+        "light": "#1C1C1B",
+        "dark": "#ECECE9",
+        "usage": "实心播放键、开关开启态、滑杆已选段"
+      },
+      "platinumMuted": {
+        "light": "#686864",
+        "dark": "#A3A29E",
+        "usage": "次要实心控件、中性信息"
+      },
+      "mediaAccent": {
+        "light": "#F1F1EF",
+        "dark": "#F1F1EF",
+        "usage": "媒体缩略图上的浅色标记"
+      },
+      "amberAccent": {
+        "light": "#D9943D",
+        "dark": "#D9943D",
+        "usage": "提示、待处理、温和警示"
+      },
+      "success": {
+        "light": "#4F8A5C",
+        "dark": "#4F8A5C",
+        "usage": "已连接、已保存、运行正常"
+      },
+      "recording": {
+        "light": "#D9473B",
+        "dark": "#D9473B",
+        "usage": "录制中、红点、危险操作强调"
+      }
+    },
+    "line": {
+      "hairline": {
+        "light": "rgba(28,28,27,0.08)",
+        "dark": "rgba(236,236,233,0.08)",
+        "usage": "1px 分隔线、分组底线"
+      },
+      "islandOutline": {
+        "light": "rgba(28,28,27,0.08)",
+        "dark": "rgba(236,236,233,0.08)",
+        "usage": "悬浮岛、工具栏胶囊的轮廓"
+      },
+      "sliderRail": {
+        "light": "rgba(28,28,27,0.08)",
+        "dark": "rgba(236,236,233,0.08)",
+        "usage": "滑杆轨道"
+      }
+    },
+    "control": {
+      "sliderInk": {
+        "light": "#1C1C1B",
+        "dark": "#ECECE9",
+        "usage": "滑杆已选段"
+      },
+      "sliderThumb": {
+        "light": "#FFFFFF",
+        "dark": "#F3F3F1",
+        "usage": "滑杆旋钮"
+      }
+    },
+    "state": {
+      "chromeHover": {
+        "light": "rgba(28,28,27,0.07)",
+        "dark": "rgba(236,236,233,0.07)",
+        "usage": "通用 hover 洗色 EditorStateWash.hover"
+      },
+      "chromeOpen": {
+        "light": "rgba(28,28,27,0.10)",
+        "dark": "rgba(236,236,233,0.10)",
+        "usage": "菜单打开、选中态 EditorStateWash.open"
+      },
+      "chromePressed": {
+        "light": "rgba(28,28,27,0.12)",
+        "dark": "rgba(236,236,233,0.12)",
+        "usage": "按压态 EditorStateWash.pressed"
+      },
+      "disabledOpacity": {
+        "value": 0.42,
+        "usage": "按钮禁用统一透明度；图标按钮可用 0.44"
+      }
+    },
+    "shadow": {
+      "soft": {
+        "light": "rgba(0,0,0,0.10)",
+        "dark": "rgba(0,0,0,0.45)",
+        "usage": "浮层柔和投影"
+      },
+      "contact": {
+        "light": "rgba(0,0,0,0.06)",
+        "dark": "rgba(0,0,0,0.50)",
+        "usage": "贴近表面的接触阴影"
+      },
+      "ambient": {
+        "light": "rgba(0,0,0,0.06)",
+        "dark": "rgba(0,0,0,0.30)",
+        "usage": "环境阴影"
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "interface": "Alibaba PuHuiTi 3",
+      "weights": ["55 Regular", "65 Medium", "75 SemiBold"],
+      "fallback": "-apple-system / PingFang SC",
+      "monospace": "SF Mono / system monospaced"
+    },
+    "scale": {
+      "settingsTitle": { "size": 22, "weight": "semibold", "usage": "设置页大标题" },
+      "sheetTitle": { "size": 17, "weight": "semibold", "usage": "弹窗/设置面板标题" },
+      "inspectorTitle": { "size": 15, "weight": "semibold", "usage": "检查器页面标题 EditorTypography.pageTitle" },
+      "display": { "size": 20, "weight": "semibold", "usage": "大号展示标题 EditorTypography.display" },
+      "libraryTab": { "size": 14, "weight": "regular/semibold", "usage": "素材库 Tab" },
+      "buttonLarge": { "size": 14, "weight": "medium", "usage": "设置页大按钮" },
+      "body": { "size": 13, "weight": "regular", "usage": "编辑器正文、菜单、按钮" },
+      "sidebar": { "size": 13.5, "weight": "regular/medium", "usage": "设置侧栏" },
+      "rowTitle": { "size": 14, "weight": "medium", "usage": "设置行标题" },
+      "rowDetail": { "size": 12.5, "weight": "regular", "usage": "设置行说明、页头副标题" },
+      "controlLabel": { "size": 12, "weight": "regular", "usage": "控件标签 EditorTypography.controlLabel" },
+      "controlValue": { "size": 12, "weight": "medium", "usage": "数值读数，等宽数字" },
+      "sectionTitle": { "size": 13, "weight": "semibold", "usage": "检查器模块标题 EditorTypography.sectionTitle" },
+      "caption": { "size": 11, "weight": "medium", "usage": "分组标题、小标签" },
+      "helper": { "size": 11, "weight": "regular", "usage": "帮助文字 EditorTypography.helper" },
+      "micro": { "size": 10, "weight": "regular/medium", "usage": "卡片状态、时间码等微文字" },
+      "monoMeta": { "size": 9.5, "weight": "regular", "usage": "URL、文件路径等 mono 元信息" }
+    },
+    "rules": [
+      "同一屏最多使用 4 个字号层级。",
+      "数字读数使用等宽数字，避免数值变化时跳动。",
+      "正文行长以 30–45 个中文字符为宜；检查器内说明不超过 3 行。"
+    ]
+  },
+  "spacing": {
+    "scale": [0, 2, 4, 6, 8, 10, 12, 16, 20, 28, 34],
+    "semantic": {
+      "inspectorInset": 16,
+      "sectionGap": 16,
+      "controlGap": 8,
+      "tileInset": 12,
+      "inlineHoverReach": 6,
+      "settingsRowMinHeight": 52,
+      "settingsRowVertical": 8,
+      "settingsGroupHeaderTop": 16,
+      "settingsGroupHeaderBottom": 6,
+      "settingsPageHorizontal": 34,
+      "settingsPageTop": 28,
+      "settingsPageBottom": 30,
+      "sheetInsetHorizontal": 22,
+      "sheetInsetVertical": 18,
+      "cardInset": 10,
+      "gridGap": 8
+    }
+  },
+  "radius": {
+    "mark": 4,
+    "compact": 6,
+    "control": 6,
+    "group": 10,
+    "card": 10,
+    "tile": 10,
+    "floating": 10,
+    "pill": "capsule"
+  },
+  "size": {
+    "height": {
+      "inline": 24,
+      "compact": 28,
+      "selection": 28,
+      "toolbar": 32,
+      "settingsButton": 32,
+      "settingsButtonLarge": 36,
+      "settingsField": 30,
+      "titleEditField": 36,
+      "settingsSidebarItem": 32,
+      "libraryTab": 40,
+      "connectionCard": 116,
+      "toggleWidth": 30,
+      "toggleHeight": 18,
+      "toggleKnob": 14,
+      "sliderThumb": 14,
+      "iconHit": 28,
+      "statusPill": 24
+    },
+    "width": {
+      "settingsSidebar": 200,
+      "settingsWindow": 820,
+      "settingsSheet": 500,
+      "providerNameField": 280,
+      "inspectorDefault": 360,
+      "inspectorMin": 320,
+      "inspectorMax": 480,
+      "actionMenuMin": 180,
+      "actionMenuMax": 320
+    }
+  },
+  "motion": {
+    "micro": { "duration": 0.12, "curve": "easeOut", "usage": "hover/press 颜色" },
+    "standard": { "duration": 0.24, "curve": "cubic-bezier(0.2,0,0,1)", "usage": "选中、位移、展开、页面切换" },
+    "emphasis": { "duration": 0.28, "curve": "cubic-bezier(0.2,0,0,1)", "usage": "浮层/面板出现" },
+    "fade": { "duration": 0.16, "curve": "easeOut", "usage": "内容渐入" },
+    "canvasMorph": { "duration": 0.32, "curve": "cubic-bezier(0.2,0,0,1)", "usage": "画布比例/方向变化" },
+    "rules": [
+      "拖动、滚动、播放头、时间线缩放、画布调整不加入缓动动画。",
+      "减少动态效果开启时，所有非必要动画退化为 0.01s 或直接关闭。"
+    ]
+  },
+  "icon": {
+    "family": "AppLineIcon",
+    "artboard": 20,
+    "defaultSize": 16,
+    "largeSize": 18,
+    "strokeWidth": "1.5 at 20pt, 1.25–1.6 clamp",
+    "faceOpacity": 0.18,
+    "color": "跟随 secondaryText / primaryText",
+    "rules": [
+      "工具栏与面板优先使用手绘 AppLineIcon，系统符号只作缺失项回退。",
+      "图标与文字的间距为 5–8pt；图标本身有 28pt 的可点击表面。",
+      "同一按钮内不混用不同字重或不同线宽的图标。"
+    ]
+  },
+  "layout": {
+    "editor": {
+      "regions": ["顶部工具栏", "左侧素材/字幕/AI 面板", "中央预览画布", "右侧检查器", "底部时间线"],
+      "inspectorMinWidth": 320,
+      "inspectorDefaultWidth": 360,
+      "inspectorMaxWidth": 480
+    },
+    "settings": {
+      "windowWidth": 820,
+      "windowHeight": 560,
+      "sidebarWidth": 200,
+      "contentPadding": { "horizontal": 34, "top": 28, "bottom": 30 }
+    },
+    "grid": {
+      "base": 4,
+      "note": "实际布局允许 2pt 的光学修正；组件内边距优先使用 6/8/10/12。"
+    }
+  },
+  "components": {
+    "settingsButton": {
+      "height": 32,
+      "heightLarge": 36,
+      "radius": 8,
+      "fontSize": 13.5,
+      "fontSizeLarge": 14,
+      "weight": "medium",
+      "paddingHorizontal": 12,
+      "paddingHorizontalPrimary": 16,
+      "normalFill": "rgba(ink,0.045)",
+      "hoverFill": "rgba(ink,0.08)",
+      "pressedFill": "rgba(ink,0.11)"
+    },
+    "quietButton": {
+      "height": 28,
+      "radius": 6,
+      "fontSize": 12,
+      "weight": "medium",
+      "paddingHorizontal": 10,
+      "restFill": "rgba(ink,0.06)",
+      "hoverFill": "rgba(ink,0.07)",
+      "pressedFill": "rgba(ink,0.12)",
+      "stroke": "rgba(ink,0.05)"
+    },
+    "ghostButton": {
+      "height": 28,
+      "radius": 6,
+      "fontSize": 12,
+      "weight": "medium",
+      "paddingTrailing": 10,
+      "inlineHoverReach": 6,
+      "hoverFill": "rgba(ink,0.055)",
+      "pressedFill": "rgba(ink,0.10)"
+    },
+    "textLinkButton": {
+      "height": 24,
+      "radius": 6,
+      "fontSize": 12,
+      "weight": "medium",
+      "paddingTrailing": 8,
+      "inlineHoverReach": 6,
+      "restTextOpacity": 0.82,
+      "hoverTextOpacity": 1,
+      "hoverFill": "rgba(ink,0.055)"
+    },
+    "segmentedControl": {
+      "trackPadding": 2,
+      "trackFill": "rgba(ink,0.045)",
+      "trackRadius": 9,
+      "optionHeight": 28,
+      "thumbRadius": 7,
+      "thumbFill": "#3A3A38 / #FFFFFF"
+    },
+    "settingsMenu": {
+      "height": 30,
+      "radius": 8,
+      "fill": "rgba(ink,0.045)",
+      "hoverFill": "rgba(ink,0.08)",
+      "fontSize": 13,
+      "chevronSize": 10
+    },
+    "actionMenu": {
+      "padding": 4,
+      "widthMin": 180,
+      "widthMax": 320,
+      "heightMax": 400,
+      "rowMinHeight": 28,
+      "rowWithDetailHeight": 40,
+      "rowRadius": 6,
+      "rowPaddingHorizontal": 8,
+      "fontSize": 13,
+      "detailSize": 11,
+      "iconColumn": 18
+    },
+    "settingsField": {
+      "height": 30,
+      "radius": 8,
+      "fill": "rgba(ink,0.045)",
+      "fontSize": 13,
+      "paddingHorizontal": 10
+    },
+    "titleEditField": {
+      "width": 280,
+      "height": 36,
+      "radius": 8,
+      "fill": "rgba(ink,0.045)",
+      "border": "rgba(ink,0.18)",
+      "fontSize": 17,
+      "weight": "semibold",
+      "paddingHorizontal": 12
+    },
+    "toggle": {
+      "width": 30,
+      "height": 18,
+      "knob": 14,
+      "knobPadding": 2,
+      "onFill": "accent",
+      "offFill": "rgba(ink,0.11)",
+      "offHoverFill": "rgba(ink,0.16)"
+    },
+    "slider": {
+      "trackHeight": 3,
+      "thumb": 14,
+      "hitHeight": 28,
+      "rail": "rgba(ink,0.08)",
+      "fill": "platinumAccent",
+      "thumbFill": "#FFFFFF / #F3F3F1"
+    },
+    "statusPill": {
+      "height": 24,
+      "radius": "capsule",
+      "fontSize": 12,
+      "weight": "medium",
+      "paddingHorizontal": 9,
+      "successFill": "success @ 13%",
+      "warningFill": "destructive @ 12%",
+      "neutralFill": "rgba(ink,0.045)"
+    },
+    "connectionCard": {
+      "height": 116,
+      "radius": 10,
+      "padding": 10,
+      "fill": "rgba(ink,0.035)",
+      "activeFill": "rgba(ink,0.07)",
+      "border": "rgba(ink,0.09)",
+      "activeBorder": "accent @ 60%"
+    }
+  }
+}
